@@ -5,8 +5,43 @@
     wrong: 'physichoot11_wrong_bank_v1',
     bookmarks: 'physichoot11_bookmarks_v1',
     examHistory: 'physichoot11_exam_history_v1',
-    leaderboard: 'physichoot11_leaderboard_v1'
+    leaderboard: 'physichoot11_leaderboard_v1',
+    sm2: 'physichoot11_sm2_v1',
+    topicStats: 'physichoot11_topic_stats_v1'
   };
+
+  function readObj(key) {
+    try {
+      const v = JSON.parse(localStorage.getItem(key) || '{}');
+      return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+    } catch { return {}; }
+  }
+
+  function writeObj(key, obj) {
+    try { localStorage.setItem(key, JSON.stringify(obj)); } catch { /* ignore */ }
+  }
+
+  function mergeSm2(localMap, cloudMap) {
+    const out = { ...(cloudMap && typeof cloudMap === 'object' ? cloudMap : {}) };
+    Object.entries(localMap && typeof localMap === 'object' ? localMap : {}).forEach(([id, lVal]) => {
+      const cVal = out[id];
+      if (!cVal || (Number(lVal?.lastTs || 0) >= Number(cVal?.lastTs || 0))) {
+        out[id] = lVal;
+      }
+    });
+    return out;
+  }
+
+  function mergeTopicStats(localMap, cloudMap) {
+    const out = { ...(cloudMap && typeof cloudMap === 'object' ? cloudMap : {}) };
+    Object.entries(localMap && typeof localMap === 'object' ? localMap : {}).forEach(([tid, lVal]) => {
+      const cVal = out[tid];
+      if (!cVal || Number(lVal?.attempts || 0) >= Number(cVal?.attempts || 0)) {
+        out[tid] = lVal;
+      }
+    });
+    return out;
+  }
 
   function readArr(key) {
     try {
@@ -196,6 +231,12 @@
           if (Array.isArray(data.userState.leaderboardLocal) && data.userState.leaderboardLocal.length > readArr(LS_KEYS.leaderboard).length) {
             writeArr(LS_KEYS.leaderboard, data.userState.leaderboardLocal);
           }
+          if (data.userState.sm2 && typeof data.userState.sm2 === 'object') {
+            writeObj(LS_KEYS.sm2, mergeSm2(readObj(LS_KEYS.sm2), data.userState.sm2));
+          }
+          if (data.userState.topicStats && typeof data.userState.topicStats === 'object') {
+            writeObj(LS_KEYS.topicStats, mergeTopicStats(readObj(LS_KEYS.topicStats), data.userState.topicStats));
+          }
         }
 
         renderAccountBar(this.user);
@@ -232,7 +273,9 @@
               wrong: readArr(LS_KEYS.wrong),
               bookmarks: readArr(LS_KEYS.bookmarks),
               examHistory: readArr(LS_KEYS.examHistory),
-              leaderboardLocal: readArr(LS_KEYS.leaderboard)
+              leaderboardLocal: readArr(LS_KEYS.leaderboard),
+              sm2: readObj(LS_KEYS.sm2),
+              topicStats: readObj(LS_KEYS.topicStats)
             })
           });
         } catch { /* fail-safe */ }

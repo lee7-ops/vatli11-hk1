@@ -14,6 +14,22 @@
       "database_id": "298839f0-7fa5-4861-9992-026eaef3978d"
     }
   ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "QUIZ_ROOM",
+        "class_name": "QuizRoom"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "QuizRoom"
+      ]
+    }
+  ],
   "observability": {
     "enabled": true,
     "traces": {

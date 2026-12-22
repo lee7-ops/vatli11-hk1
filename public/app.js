@@ -36,13 +36,14 @@
 
   function syncWrongBank(qId, isCorrect) {
     const s = loadIdSet(WRONG_BANK_KEY);
+    const q = state.deck.find(item => item.id === qId);
     if (isCorrect) s.delete(qId);
     else {
       s.add(qId);
-      const q = state.deck.find(item => item.id === qId);
       if (q) cacheGenQuestion(q);
     }
     saveIdSet(WRONG_BANK_KEY, s);
+    if (window.VL11Smart && q) window.VL11Smart.recordAttempt(q, isCorrect);
   }
 
   function updateBookmarkBtn(qId) {
@@ -76,6 +77,7 @@
     totalTime: 60,
     answered: false,
     usedHintThisQ: false,
+    hintTierThisQ: 0,
     usedFiftyThisQ: false,
     lifelines: { hint: 3, fifty: 2, time: 2 },
     currentShuffledOptions: [],
@@ -331,6 +333,7 @@
     const topic = getTopicObj(q.topic);
     state.answered = false;
     state.usedHintThisQ = false;
+    state.hintTierThisQ = 0;
     state.usedFiftyThisQ = false;
 
     // HUD
@@ -541,7 +544,10 @@
       : Math.round(500 * Math.max(0, state.timeLeft / state.totalTime));
     const streakBonus = ratio === 1 ? Math.min(Math.max(state.streak - 1, 0), 5) * 150 : 0;
     let total = Math.round((base + speedBonus) * ratio) + streakBonus;
-    if (state.usedHintThisQ) total = Math.round(total * 0.8);
+    if (state.hintTierThisQ > 0) {
+      const mult = state.hintTierThisQ >= 3 ? 0.7 : (state.hintTierThisQ === 2 ? 0.8 : 0.9);
+      total = Math.round(total * mult);
+    }
     return total;
   }
 
@@ -686,8 +692,8 @@
     if (status === 'correct') {
       $('fbIcon').textContent = state.streak >= 3 ? '🔥' : '🎉';
       $('fbTitle').textContent = state.streak >= 3 ? `CHUỖI ${state.streak} CÂU CHÁY PHỐ!` : 'CHÍNH XÁC TUYỆT ĐỐI!';
-      $('fbSub').textContent = state.usedHintThisQ
-        ? 'Bạn đã biến đổi chuẩn xác! (Có dùng gợi ý -20% điểm)'
+      $('fbSub').textContent = state.hintTierThisQ > 0
+        ? `Bạn đã biến đổi chuẩn xác! (Mở gợi ý Tầng ${state.hintTierThisQ}: -${state.hintTierThisQ * 10}% điểm)`
         : 'Tư duy biến đổi quá sắc bén — giữ vững phong độ!';
     } else if (status === 'partial') {
       $('fbIcon').textContent = '⚡';
@@ -736,11 +742,30 @@
       const q = state.deck[state.currentIndex];
       state.lifelines.hint--;
       state.usedHintThisQ = true;
+      state.hintTierThisQ = 1;
       window.soundEngine.playClick();
       const hb = $('hintBanner');
-      hb.innerHTML = `💡 <strong>Hướng biến đổi:</strong> ${formatBoldAndMath(q.hint)}`;
-      hb.classList.remove('hidden');
-      renderMath(hb);
+      const tiers = window.VL11Smart ? window.VL11Smart.getScaffoldedHints(q) : [{ tier: 1, title: 'Hướng biến đổi', text: q.hint || '' }];
+      const renderHintTiers = () => {
+        const shown = tiers.slice(0, state.hintTierThisQ);
+        const nextTier = tiers[state.hintTierThisQ];
+        hb.innerHTML = shown.map(t => `
+          <div class="hint-tier-box">
+            <div class="hint-tier-title">💡 ${t.title}</div>
+            <div>${formatBoldAndMath(t.text)}</div>
+          </div>
+        `).join('') + (nextTier ? `<button type="button" class="hint-next-btn" id="btnKahootNextHint">Mở tiếp ${nextTier.title} (-10% điểm) ➜</button>` : '');
+        const nb = $('btnKahootNextHint');
+        if (nb) {
+          nb.addEventListener('click', () => {
+            state.hintTierThisQ++;
+            renderHintTiers();
+          });
+        }
+        hb.classList.remove('hidden');
+        renderMath(hb);
+      };
+      renderHintTiers();
       updateLifelineButtons(q);
     });
 
@@ -853,6 +878,25 @@
     if (window.VL11Auth) {
       window.VL11Auth.saveScore('kahoot', `Kahoot (${total} câu)`, state.score, acc);
       window.VL11Auth.syncState();
+    }
+
+    const pngBtn = $('btnDownloadKahootPng');
+    if (pngBtn) {
+      pngBtn.onclick = () => {
+        if (!window.VL11Smart) return;
+        window.VL11Smart.downloadScoreCard({
+          modeTitle: `ĐẤU TRƯỜNG KAHOOT (${total} CÂU)`,
+          playerName: state.playerName,
+          bigScore: `${state.score.toLocaleString('vi-VN')} đ`,
+          rankTitle: title,
+          stats: [
+            { label: 'Độ chính xác', value: `${acc}%` },
+            { label: 'Số câu đúng', value: `${state.correctFullCount}/${total}` },
+            { label: 'Chuỗi cao nhất', value: `${state.maxStreak} câu` }
+          ],
+          footerNote: 'PHYSICHOOT 11 • Đấu Trường Siêu Khó HK1'
+        });
+      };
     }
 
     showScreen('screenResult');
@@ -1026,6 +1070,7 @@
     initLobby();
     bindLifelines();
     bindGlobalEvents();
+    if (window.VL11Smart) window.VL11Smart.mountScratchpadWidget();
     // Chờ KaTeX tải xong rồi render lại các phần đang mở nếu cần
     window.addEventListener('load', () => renderMath(document.body));
 

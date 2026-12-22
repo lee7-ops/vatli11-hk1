@@ -533,14 +533,38 @@
       <div class="q-sol-slot"></div>
     `;
 
-    // Hint
+    // Hint 3 tầng (Scaffolded Hints)
     const hintBtn = card.querySelector('.btn-hint-q');
     if (hintBtn) {
       const hintBox = card.querySelector('.q-hint-inline');
+      let openedTier = 0;
+      const tiers = window.VL11Smart ? window.VL11Smart.getScaffoldedHints(q) : [{ tier: 1, title: 'Gợi ý', text: q.hint || '' }];
+      const renderTiers = () => {
+        const shown = tiers.slice(0, openedTier);
+        const nextTier = tiers[openedTier];
+        hintBox.innerHTML = shown.map(t => `
+          <div class="hint-tier-box">
+            <div class="hint-tier-title">💡 ${t.title}</div>
+            <div>${fmt(t.text)}</div>
+          </div>
+        `).join('') + (nextTier ? `<button type="button" class="hint-next-btn" data-next-tier="${nextTier.tier}">Mở tiếp ${nextTier.title} ➜</button>` : '');
+        const nb = hintBox.querySelector('[data-next-tier]');
+        if (nb) {
+          nb.addEventListener('click', () => {
+            openedTier++;
+            renderTiers();
+          });
+        }
+        hintBox.classList.remove('hidden');
+        renderMath(hintBox);
+      };
       hintBtn.addEventListener('click', () => {
-        hintBox.innerHTML = `💡 <strong>Gợi ý:</strong> ${fmt(q.hint)}`;
-        hintBox.classList.toggle('hidden');
-        if (!hintBox.classList.contains('hidden')) renderMath(hintBox);
+        if (openedTier === 0) {
+          openedTier = 1;
+          renderTiers();
+        } else {
+          hintBox.classList.toggle('hidden');
+        }
       });
     }
 
@@ -691,6 +715,8 @@
         onInstantGrade: appState.pracMode === 'instant' ? (question) => {
           const res = evaluateQuestion(question, appState.pracAnswers[question.id]);
           syncWrongBank(question.id, res.status === 'correct');
+          if (window.VL11Smart) window.VL11Smart.recordAttempt(question, res.status === 'correct');
+          renderSm2QuickBanner();
           appState.pracGradedIds.add(question.id);
           renderPracticeQuestions();
           const target = $(`prac_${question.id}`);
@@ -713,6 +739,7 @@
       if (ok) correctFull++;
       else wrongQs.push(q);
       syncWrongBank(q.id, ok);
+      if (window.VL11Smart) window.VL11Smart.recordAttempt(q, ok);
       if (!byTopic[q.topic]) byTopic[q.topic] = { ok: 0, total: 0 };
       byTopic[q.topic].total++;
       if (ok) byTopic[q.topic].ok++;
@@ -975,6 +1002,7 @@
       const ok = evaluateQuestion(q, appState.examAnswers[id]).status === 'correct';
       if (ok) { p1 += 0.25; p1Cnt++; }
       syncWrongBank(id, ok);
+      if (window.VL11Smart && q) window.VL11Smart.recordAttempt(q, ok);
     });
 
     let p2 = 0, p2Full = 0;
@@ -984,6 +1012,7 @@
       p2 += tf4Points(ev.correctCount);
       if (ev.status === 'correct') p2Full++;
       syncWrongBank(id, ev.status === 'correct');
+      if (window.VL11Smart && q) window.VL11Smart.recordAttempt(q, ev.status === 'correct');
     });
 
     let p3 = 0, p3Cnt = 0;
@@ -992,6 +1021,7 @@
       const ok = evaluateQuestion(q, appState.examAnswers[id]).status === 'correct';
       if (ok) { p3 += 0.5; p3Cnt++; }
       syncWrongBank(id, ok);
+      if (window.VL11Smart && q) window.VL11Smart.recordAttempt(q, ok);
     });
 
     const totalScore = Math.round((p1 + p2 + p3) * 100) / 100;
@@ -1040,6 +1070,7 @@
         <button class="btn-danger-outline btn-sm" id="btnRevWrong">Chỉ xem câu sai / chưa trọn</button>
         <button class="btn-outline btn-sm" id="btnRetakeExam">🔄 Làm lại đề này</button>
         <button class="btn-primary btn-sm" id="btnGenNextExam">🎲 Sinh đề mới khác số (cùng cấp)</button>
+        <button class="btn-outline btn-sm" id="btnDownloadExamPng">📸 Tải Phiếu Báo Điểm (PNG)</button>
       </div>
     `;
 
@@ -1047,6 +1078,22 @@
     $('btnRevWrong').addEventListener('click', () => { appState.examReviewFilter = 'wrong'; renderExamPaper(); });
     $('btnRetakeExam').addEventListener('click', () => startExamObject(ex));
     $('btnGenNextExam').addEventListener('click', () => startDynamicExam(ex.level || 2));
+    $('btnDownloadExamPng').addEventListener('click', () => {
+      if (!window.VL11Smart) return;
+      const user = window.VL11_USER || {};
+      window.VL11Smart.downloadScoreCard({
+        modeTitle: ex.title,
+        playerName: user.display_name || user.username || 'Học sinh Vật Lí 11',
+        bigScore: `${totalScore.toFixed(2).replace('.', ',')}/10`,
+        rankTitle: rank,
+        stats: [
+          { label: `Phần I (${p1Cnt}/12)`, value: `${p1.toFixed(2).replace('.', ',')}/3đ` },
+          { label: `Phần II (${p2Full}/4 trọn)`, value: `${p2.toFixed(2).replace('.', ',')}/4đ` },
+          { label: `Phần III (${p3Cnt}/6)`, value: `${p3.toFixed(2).replace('.', ',')}/3đ` }
+        ],
+        footerNote: `Thời gian làm bài: ${mm} phút ${ss} giây • PHYSILAB 11`
+      });
+    });
 
     $('btnExamSubmit').classList.add('hidden');
     $('btnSheetSubmit').classList.add('hidden');
@@ -1076,8 +1123,51 @@
     renderExamLobby();
   }
 
+  function renderSm2QuickBanner() {
+    const banner = $('sm2QuickBanner');
+    if (!banner || !window.VL11Smart) return;
+    const dueIds = window.VL11Smart.getDueIds(QUESTION_MAP);
+    if (dueIds.length > 0) {
+      $('sm2QuickDueNum').textContent = dueIds.length;
+      banner.classList.remove('hidden');
+    } else {
+      banner.classList.add('hidden');
+    }
+  }
+
+  function startSm2ReviewSession() {
+    if (!window.VL11Smart) return;
+    const dueQs = window.VL11Smart.getDueIds(QUESTION_MAP).map(id => QUESTION_MAP.get(id)).filter(Boolean);
+    if (!dueQs.length) return;
+    switchTab('tabPractice');
+    startPracticeSession(dueQs, `🧠 Ôn tập SM-2 (${dueQs.length} câu đến hạn)`);
+  }
+
   // ==================== TAB 4: HỒ SƠ & KHO CÂU SAI / ĐÃ LƯU ====================
   function renderVaultTab() {
+    // Heatmap & SM-2
+    if (window.VL11Smart) {
+      const hmGrid = $('vaultHeatmapGrid');
+      if (hmGrid) {
+        const rows = window.VL11Smart.getTopicHeatmap(window.TOPICS);
+        hmGrid.innerHTML = rows.map(r => `
+          <div class="hm-tile hm-${r.level}">
+            <div class="hm-tile-top">
+              <span>${r.icon} ${r.name}</span>
+              <span class="hm-tile-pct">${r.pct !== null ? `${r.pct}%` : '—'}</span>
+            </div>
+            <div class="hm-tile-meta">${r.label} • ${r.attempts > 0 ? `${r.correct}/${r.attempts} lần đúng` : 'Hãy làm thử vài câu'}</div>
+          </div>
+        `).join('');
+      }
+      const st = window.VL11Smart.getSm2Stats(QUESTION_MAP);
+      $('vaultSm2DueCount').textContent = st.due;
+      $('vaultSm2Summary').innerHTML = st.total > 0
+        ? `Đang theo dõi <strong>${st.total}</strong> câu • Cần ôn hôm nay: <strong>${st.due}</strong> • Đang nhớ ổn: <strong>${st.soon}</strong> • Nhớ sâu (≥7 ngày): <strong>${st.mastered}</strong>.`
+        : 'Chưa có thẻ SM-2 nào. Hãy làm bài luyện tập, thi thử hoặc Kahoot để hệ thống bắt đầu lập lịch ôn!';
+      $('btnStartSm2Review').disabled = st.due === 0;
+    }
+
     const mastered = loadSet(KEYS.mastered);
     const progWrap = $('vaultTopicProgress');
     progWrap.innerHTML = '';
@@ -1233,6 +1323,11 @@
       const cur = document.documentElement.getAttribute('data-theme');
       applyTheme(cur === 'dark' ? 'light' : 'dark');
     });
+    $('btnFocusMode').addEventListener('click', () => {
+      if (window.VL11Smart) window.VL11Smart.toggleFocusMode();
+    });
+    $('btnQuickSm2Review').addEventListener('click', startSm2ReviewSession);
+    $('btnStartSm2Review').addEventListener('click', startSm2ReviewSession);
 
     $('btnBrandHome').addEventListener('click', () => switchTab('tabLearn'));
     document.querySelectorAll('#mainNav .nav-btn').forEach(btn => {
@@ -1315,8 +1410,10 @@
 
     // Initial render
     renderClassBoard();
+    renderSm2QuickBanner();
     renderLearnTopicCards();
     renderLearnModule();
+    if (window.VL11Smart) window.VL11Smart.mountScratchpadWidget();
     window.addEventListener('load', () => renderMath(document.body));
 
     // Khi dữ liệu Cloud từ D1 tải xong: hòa câu hỏi mới + cập nhật thông báo, tài liệu, tiến độ
@@ -1328,6 +1425,7 @@
         }
       });
       renderClassBoard();
+      renderSm2QuickBanner();
       renderLearnTopicCards();
       updatePracPreview();
       if ($('tabVault').classList.contains('active')) renderVaultTab();

@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#18566d" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <title>PHYSILAB 11 — Học Tập, Luyện Đề &amp; Thi Thử Vật Lí 11 HK1</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -32,7 +35,9 @@
       </nav>
 
       <div class="header-actions">
+        <button class="icon-btn" id="btnFocusMode" title="Chế độ Tập trung (Pomodoro 25/5)">🎯</button>
         <button class="icon-btn" id="btnThemeToggle" title="Đổi giao diện Sáng / Tối">☀️</button>
+        <a href="live.html" class="btn-outline btn-sm" style="text-decoration:none;">🏟️ Đấu Live</a>
         <a href="index.html" class="btn-kahoot-link">⚡ Đấu Trường Kahoot</a>
       </div>
     </div>
@@ -51,6 +56,15 @@
           <div class="mini-stat"><strong id="statTotalQuestions">130</strong><span>Câu hỏi</span></div>
           <div class="mini-stat"><strong id="statMasteredCount">0/6</strong><span>Chủ đề xong</span></div>
         </div>
+      </div>
+
+      <!-- Thanh nhắc ôn tập thông minh SM-2 -->
+      <div class="sm2-banner hidden" id="sm2QuickBanner">
+        <div>
+          <span class="eyebrow">🧠 LẶP LẠI NGẮT QUÃNG (SM-2)</span>
+          <div style="font-weight:800;font-size:15px;">Bạn có <strong id="sm2QuickDueNum">0</strong> câu sắp quên cần ôn lại hôm nay!</div>
+        </div>
+        <button type="button" class="btn-primary btn-sm" id="btnQuickSm2Review">🔥 Ôn ngay bây giờ</button>
       </div>
 
       <!-- Thông báo của lớp (màu kem be) & Kho tài liệu do Admin đăng -->
@@ -289,6 +303,26 @@
 
     <!-- ==================== TAB 4: HỒ SƠ & KHO CÂU SAI / ĐÃ LƯU ==================== -->
     <section id="tabVault" class="tab-panel">
+      <div class="vault-grid" style="margin-bottom:20px;">
+        <div class="panel-card">
+          <h3>🔥 Heatmap Điểm Yếu 6 Chủ Đề</h3>
+          <p class="muted small" style="margin-bottom:12px;">Đỏ (&lt;60%): cần ôn gấp • Vàng (60–84%): đang chắc dần • Xanh (≥85%): vững vàng.</p>
+          <div id="vaultHeatmapGrid" class="heatmap-grid"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-row-head">
+            <div>
+              <h3>🧠 Ôn Tập Ngắt Quãng (SM-2)</h3>
+              <p class="muted small">Chu kỳ nhắc tự động: 1 → 3 → 7 → 14+ ngày.</p>
+            </div>
+            <span class="badge badge-warn"><span id="vaultSm2DueCount">0</span> đến hạn</span>
+          </div>
+          <div id="vaultSm2Summary" class="muted small" style="margin-bottom:14px;">Chưa có dữ liệu ôn tập.</div>
+          <button type="button" class="btn-primary full-w" id="btnStartSm2Review">🔥 Ôn ngay các câu đến hạn hôm nay</button>
+        </div>
+      </div>
+
       <div class="vault-grid">
         <div class="panel-card">
           <h3>📈 Tiến độ làm chủ 6 chủ đề</h3>
@@ -347,6 +381,8 @@
   <script src="exams-data.js"></script>
   <script src="exam-generator.js"></script>
   <script src="auth-client.js"></script>
+  <script src="smart-tools.js"></script>
+  <script src="pwa-client.js"></script>
   <script src="study.js"></script>
 </body>
 </html>

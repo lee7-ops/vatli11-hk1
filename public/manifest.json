@@ -1,0 +1,26 @@
+{
+  "name": "PHYSILAB & PHYSICHOOT 11 — Ôn Tập Vật Lí 11 HK1",
+  "short_name": "Vật Lí 11",
+  "description": "Hệ thống học tập, luyện đề vô hạn, thi thử 4 cấp và đấu trường Kahoot Live Vật Lí 11 HK1.",
+  "start_url": "/study.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f4ef",
+  "theme_color": "#18566d",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#18566d" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
+  <title>Đấu Trường Kahoot Live — Vật Lí 11 HK1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="study.css" />
+  <style>
+    .live-grid-2 { display: grid; grid-template-columns: 1fr 1.15fr; gap: 20px; align-items: start; }
+    .pin-input-big {
+      width: 100%;
+      text-align: center;
+      font-family: 'Montserrat', sans-serif;
+      font-size: 32px;
+      font-weight: 900;
+      letter-spacing: 8px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-soft);
+      color: var(--accent);
+      outline: none;
+    }
+    .pin-input-big:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 4px rgba(24,86,109,0.12); }
+    .pin-banner {
+      background: var(--bg-warm);
+      border: 2px solid var(--border-warm);
+      border-radius: 20px;
+      padding: 24px;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .pin-display {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 52px;
+      font-weight: 900;
+      letter-spacing: 10px;
+      color: var(--accent);
+      line-height: 1.15;
+      margin: 6px 0 12px;
+    }
+    .live-players-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .live-player-chip {
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-weight: 800;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .live-player-chip.offline { opacity: 0.5; }
+    .live-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 18px;
+      margin-bottom: 14px;
+    }
+    .live-timer {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--accent);
+      background: var(--bg-warm);
+      border: 2px solid var(--border-warm);
+      padding: 4px 16px;
+      border-radius: 12px;
+      min-width: 82px;
+      text-align: center;
+    }
+    .live-timer.danger { color: var(--bad); background: var(--bad-bg); border-color: var(--bad); }
+    .live-mcq-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+    .live-k-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 18px 16px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 5px 0 rgba(0,0,0,0.18);
+      transition: 0.14s;
+    }
+    .live-k-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .live-k-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .live-k-btn.lk-0 { background: #d63649; }
+    .live-k-btn.lk-1 { background: #18566d; }
+    .live-k-btn.lk-2 { background: #c88a14; }
+    .live-k-btn.lk-3 { background: #257a4c; }
+    .live-k-shape { font-size: 20px; width: 26px; text-align: center; flex-shrink: 0; }
+    .live-lb-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 11px;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+    .live-lb-row.me { border: 2px solid var(--accent); background: var(--accent-soft); }
+    .live-lb-score { font-family: 'Montserrat', sans-serif; font-weight: 900; color: var(--accent); font-size: 18px; }
+    .live-status-msg { margin-top: 10px; font-size: 13.5px; font-weight: 700; color: var(--bad); }
+    .live-wait-box {
+      background: var(--bg-warm);
+      border: 1.5px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      margin-top: 14px;
+      font-weight: 800;
+      color: var(--warm-text);
+    }
+    .live-podium-top {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+    .podium-card {
+      background: var(--bg-warm);
+      border: 2px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+    .podium-card.first { border-color: #c88a14; background: #fff8e6; }
+    .podium-medal { font-size: 38px; line-height: 1.1; }
+    .podium-name { font-weight: 900; font-size: 15px; margin-top: 6px; }
+    .podium-pts { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 20px; color: var(--accent); margin-top: 4px; }
+    .form-opt-row { margin-bottom: 14px; }
+    .form-opt-row label { display: block; font-size: 12.5px; font-weight: 800; color: var(--text-muted); margin-bottom: 6px; text-transform: uppercase; }
+    @media (max-width: 860px) {
+      .live-grid-2, .live-mcq-grid, .live-podium-top { grid-template-columns: 1fr; }
+      .pin-display { font-size: 40px; letter-spacing: 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" onclick="location.href='/study.html'">
+        <div class="brand-icon">🏟️</div>
+        <div class="brand-meta">
+          <div class="brand-name">KAHOOT LIVE <span class="brand-pill">11</span></div>
+          <div class="brand-sub">Phòng Đấu Thời Gian Thực • Mã PIN 6 Số</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <a href="/study.html" class="btn-outline btn-sm" style="text-decoration:none;">📘 Học &amp; Thi Thử</a>
+        <a href="/index.html" class="btn-kahoot-link">⚡ Đấu Solo</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- 1. SẢNH VÀO / TẠO PHÒNG -->
+    <section id="liveEntryView">
+      <div class="hero-strip compact">
+        <div>
+          <span class="eyebrow">CLOUDFLARE DURABLE OBJECTS • REAL-TIME WEBSOCKET</span>
+          <h2>Đấu Trường Kahoot Cả Lớp Thời Gian Thực</h2>
+          <p>Tạo phòng đấu phát mã PIN 6 số để cả lớp cùng vào tranh top trực tiếp — bảng xếp hạng nhảy ngay sau từng câu, hỗ trợ cả kho 64 câu Siêu khó lẫn <strong>sinh đề số mới vô hạn</strong>!</p>
+        </div>
+      </div>
+
+      <div class="live-grid-2">
+        <div class="panel-card">
+          <h3 style="margin-bottom:8px;">🎮 Tham gia phòng bằng mã PIN</h3>
+          <p class="muted small" style="margin-bottom:14px;">Nhập đúng 6 chữ số do chủ phòng chia sẻ để vào đấu ngay.</p>
+          <input type="text" id="livePinInput" class="pin-input-big" inputmode="numeric" maxlength="6" placeholder="000000" />
+          <button type="button" class="btn-primary btn-lg full-w" id="btnLiveJoin" style="margin-top:14px;">Vào Phòng Đấu Ngay ➜</button>
+          <div id="liveEntryError" class="live-status-msg hidden"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3 style="margin-bottom:12px;">✨ Tạo phòng đấu mới (Chủ phòng)</h3>
+
+          <div class="form-opt-row">
+            <label>Số lượng câu hỏi</label>
+            <div class="chip-row" id="liveCountGroup">
+              <button type="button" class="chip" data-val="5">5 câu (Nhanh)</button>
+              <button type="button" class="chip active" data-val="10">10 câu (Chuẩn)</button>
+              <button type="button" class="chip" data-val="15">15 câu (Căng thẳng)</button>
+            </div>
+          </div>
+
+          <div class="form-opt-row">
+            <label>Nguồn câu hỏi</label>
+            <div class="chip-row" id="liveSourceGroup">
+              <button type="button" class="chip active" data-val="infinite">♾️ Sinh số mới vô hạn</button>
+              <button type="button" class="chip" data-val="bank">Kho chuẩn (64+ câu)</button>
+            </div>
+          </div>
+
+          <div class="form-opt-row">
+            <label>Thời gian mỗi câu</label>
+            <div class="chip-row" id="liveTimeGroup">
+              <button type="button" class="chip" data-val="25">25 giây (Gắt)</button>
+              <button type="button" class="chip active" data-val="40">40 giây (Chuẩn)</button>
+              <button type="button" class="chip" data-val="60">60 giây (Nháp kỹ)</button>
+            </div>
+          </div>
+
+          <label class="smart-check-row" style="margin:6px 0 14px;">
+            <input type="checkbox" id="chkHostPlays" checked />
+            <span>Chủ phòng cũng tham gia trả lời tính điểm</span>
+          </label>
+
+          <button type="button" class="btn-success btn-lg full-w" id="btnLiveCreate">🚀 Tạo Phòng &amp; Lấy Mã PIN</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. PHÒNG CHỜ -->
+    <section id="liveLobbyView" class="hidden">
+      <div class="pin-banner">
+        <div class="eyebrow">MÃ PIN PHÒNG ĐẤU CỦA BẠN</div>
+        <div class="pin-display" id="lobbyPinDisplay">------</div>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <button type="button" class="btn-outline btn-sm" id="btnCopyPin">📋 Copy mã PIN</button>
+          <button type="button" class="btn-primary btn-sm" id="btnCopyInviteLink">🔗 Copy link mời lớp</button>
+          <button type="button" class="btn-danger-outline btn-sm" id="btnLeaveRoom">Rời phòng</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="card-row-head">
+          <h3>👥 Thí sinh đã vào phòng (<span id="lobbyPlayerCount">0</span>)</h3>
+          <span class="badge badge-info" id="lobbyRoleBadge">Đang chờ chủ phòng...</span>
+        </div>
+        <div class="live-players-grid" id="lobbyPlayersGrid"></div>
+        <button type="button" class="btn-success btn-lg full-w hidden" id="btnHostStart">🔥 Bắt Đầu Trận Đấu Ngay</button>
+      </div>
+    </section>
+
+    <!-- 3. ĐẤU TRƯỜNG REAL-TIME -->
+    <section id="liveArenaView" class="hidden">
+      <div class="live-hud">
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span class="badge badge-info" id="arenaProgress">Câu 1 / 10</span>
+          <span class="badge" id="arenaAnsweredCount">0/0 đã chốt</span>
+          <span class="badge badge-warn" id="arenaMyScore">Điểm: 0</span>
+        </div>
+        <div class="live-timer" id="arenaTimer">40</div>
+        <button type="button" class="btn-outline btn-sm hidden" id="btnHostReveal">⏭️ Mở đáp án ngay</button>
+      </div>
+
+      <div class="panel-card">
+        <div id="arenaQuestionPrompt" class="q-prompt" style="font-size:18px;"></div>
+        <div id="arenaSvgWrap" class="q-svg-wrap hidden"></div>
+        <div id="arenaAnswerArea"></div>
+        <div id="arenaWaitBanner" class="live-wait-box hidden"></div>
+      </div>
+
+      <div id="arenaRevealCard" class="panel-card mt-20 hidden">
+        <div id="arenaRevealSummary" style="margin-bottom:12px;"></div>
+        <div id="arenaRevealSteps" class="q-solution" style="margin-bottom:16px;"></div>
+        <h3 style="margin-bottom:10px;">🏆 Bảng xếp hạng trực tiếp</h3>
+        <div id="arenaLeaderboard"></div>
+        <button type="button" class="btn-primary btn-lg full-w hidden" id="btnHostNext" style="margin-top:12px;">Câu tiếp theo ➜</button>
+      </div>
+    </section>
+
+    <!-- 4. BỤC VINH QUANG -->
+    <section id="livePodiumView" class="hidden">
+      <div class="panel-card">
+        <div style="text-align:center;">
+          <span class="eyebrow">🏁 KẾT THÚC TRẬN ĐẤU LIVE</span>
+          <h2 style="font-family:'Montserrat',sans-serif;font-size:28px;font-weight:900;margin-top:4px;">Bục Vinh Quang Cả Lớp</h2>
+        </div>
+        <div class="live-podium-top" id="podiumTop3"></div>
+        <h3 style="margin-bottom:10px;">📊 Bảng xếp hạng đầy đủ</h3>
+        <div id="podiumFullList"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;justify-content:center;">
+          <button type="button" class="btn-outline btn-lg" id="btnDownloadLivePng">📸 Tải Phiếu Báo Điểm (PNG)</button>
+          <button type="button" class="btn-primary btn-lg" id="btnLiveBackEntry">🏠 Về sảnh tạo phòng mới</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="sound.js"></script>
+  <script src="questions.js"></script>
+  <script src="exam-generator.js"></script>
+  <script src="auth-client.js"></script>
+  <script src="smart-tools.js"></script>
+  <script src="pwa-client.js"></script>
+  <script src="live.js"></script>
+</body>
+</html>

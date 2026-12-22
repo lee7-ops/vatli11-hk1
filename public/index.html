@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#18566d" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="apple-touch-icon" href="/icon-192.png" />
   <title>PHYSICHOOT 11 — Đấu Trường Ôn Tập Vật Lí 11 Siêu Khó</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -31,6 +34,7 @@
       </div>
     </div>
     <div class="topbar-actions">
+      <a href="live.html" class="btn-switch-web">🏟️ Đấu Live</a>
       <a href="study.html" class="btn-switch-web">📚 Học &amp; Thi Thử</a>
       <button class="btn-ghost" id="btnOpenHandbook">📘 Sổ Tay Biến Đổi</button>
       <button class="btn-ghost" id="btnOpenLeaderboard">🏆 Bảng Kỷ Lục</button>
@@ -264,6 +268,7 @@
         </div>
 
         <div class="result-actions">
+          <button class="btn-secondary-lg" id="btnDownloadKahootPng">📸 Tải Phiếu Điểm (PNG)</button>
           <button class="btn-secondary-lg" id="btnBackToLobby">🏠 Về sảnh chọn đề</button>
           <button class="btn-primary-lg" id="btnPlayAgain">🔄 Chơi trận mới</button>
         </div>
@@ -302,6 +307,8 @@
   <script src="questions.js"></script>
   <script src="exam-generator.js"></script>
   <script src="auth-client.js"></script>
+  <script src="smart-tools.js"></script>
+  <script src="pwa-client.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

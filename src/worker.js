@@ -1,5 +1,6 @@
 // Cloudflare Worker: Full-stack backend & Auth Guard cho PHYSICHOOT 11 & PHYSILAB 11
 // Tự động tạo schema D1 (7 bảng) + seed tài khoản admin mặc định (admin / admin123456)
+export { QuizRoom } from './quiz-room.js';
 
 const SESSION_COOKIE = 'vl11_session';
 const SESSION_MAX_AGE_SEC = 14 * 24 * 3600; // 14 ngày
@@ -11,18 +12,25 @@ const PUBLIC_EXACT = new Set([
   '/sound.js',
   '/favicon.ico',
   '/styles.css',
-  '/study.css'
+  '/study.css',
+  '/manifest.json',
+  '/sw.js',
+  '/pwa-client.js',
+  '/icon-192.png',
+  '/icon-512.png'
 ]);
 
-const PROTECTED_PAGES = new Set(['/', '/index.html', '/study.html', '/admin.html']);
+const PROTECTED_PAGES = new Set(['/', '/index.html', '/study.html', '/live.html', '/admin.html']);
 const PROTECTED_ASSETS = new Set([
   '/questions.js',
   '/practice-bank.js',
   '/study-curriculum.js',
   '/exams-data.js',
   '/exam-generator.js',
+  '/smart-tools.js',
   '/app.js',
   '/study.js',
+  '/live.js',
   '/admin.js'
 ]);
 
@@ -407,15 +415,23 @@ async function handleApi(request, env, url) {
 
   if (path === '/api/state' && method === 'POST') {
     const body = await readJsonBody(request);
+    const sm2Obj = (body?.sm2 && typeof body.sm2 === 'object' && !Array.isArray(body.sm2))
+      ? Object.fromEntries(Object.entries(body.sm2).slice(0, 250))
+      : {};
+    const topicStatsObj = (body?.topicStats && typeof body.topicStats === 'object' && !Array.isArray(body.topicStats))
+      ? Object.fromEntries(Object.entries(body.topicStats).slice(0, 12))
+      : {};
     const payload = {
       mastered: Array.isArray(body?.mastered) ? body.mastered.slice(0, 20) : [],
       wrong: Array.isArray(body?.wrong) ? body.wrong.slice(0, 300) : [],
       bookmarks: Array.isArray(body?.bookmarks) ? body.bookmarks.slice(0, 300) : [],
       examHistory: Array.isArray(body?.examHistory) ? body.examHistory.slice(0, 40) : [],
-      leaderboardLocal: Array.isArray(body?.leaderboardLocal) ? body.leaderboardLocal.slice(0, 20) : []
+      leaderboardLocal: Array.isArray(body?.leaderboardLocal) ? body.leaderboardLocal.slice(0, 20) : [],
+      sm2: sm2Obj,
+      topicStats: topicStatsObj
     };
     const serialized = JSON.stringify(payload);
-    if (serialized.length > 65000) {
+    if (serialized.length > 120000) {
       return json({ ok: false, error: 'Dữ liệu đồng bộ vượt quá giới hạn.' }, 413);
     }
     await db.prepare(`
@@ -424,6 +440,67 @@ async function handleApi(request, env, url) {
       ON CONFLICT(user_id) DO UPDATE SET data_json = excluded.data_json, updated_at = excluded.updated_at
     `).bind(user.id, serialized, Date.now()).run();
     return json({ ok: true });
+  }
+
+  // ---- LIVE MULTIPLAYER ROOMS (Durable Objects SQLite) ----
+  if (path === '/api/live/create' && method === 'POST') {
+    if (!env.QUIZ_ROOM) {
+      return json({ ok: false, error: 'Chưa cấu hình Durable Object QUIZ_ROOM.' }, 503);
+    }
+    const body = await readJsonBody(request);
+    const questions = Array.isArray(body?.questions) ? body.questions.slice(0, 25) : [];
+    if (questions.length < 3) {
+      return json({ ok: false, error: 'Phòng đấu cần tối thiểu 3 câu hỏi.' }, 400);
+    }
+    const timePerQ = Math.max(15, Math.min(120, Number(body?.timePerQ) || 40));
+    const hostPlays = body?.hostPlays !== false;
+
+    for (let attempt = 0; attempt < 5; attempt++) {
+      const randBytes = crypto.getRandomValues(new Uint32Array(1));
+      const pin = String(100000 + (randBytes[0] % 900000));
+      const stub = env.QUIZ_ROOM.get(env.QUIZ_ROOM.idFromName(`room-${pin}`));
+      const initRes = await stub.fetch('https://room/init', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          pin,
+          hostId: String(user.id),
+          hostName: user.display_name || user.username,
+          hostPlays,
+          timePerQ,
+          questions
+        })
+      });
+      if (initRes.ok) {
+        logEvent('info', 'live_room_created', { pin, hostId: user.id, qCount: questions.length });
+        return json({ ok: true, pin });
+      }
+      if (initRes.status !== 409) {
+        return json({ ok: false, error: 'Không thể khởi tạo phòng đấu.' }, 500);
+      }
+    }
+    return json({ ok: false, error: 'Không tạo được mã PIN trống, vui lòng thử lại.' }, 503);
+  }
+
+  if (path === '/api/live/ws' && method === 'GET') {
+    if (!env.QUIZ_ROOM) {
+      return new Response('QUIZ_ROOM not bound', { status: 503 });
+    }
+    const pin = String(url.searchParams.get('pin') || '').trim();
+    if (!/^\d{6}$/.test(pin)) {
+      return new Response('Mã PIN không hợp lệ (cần đúng 6 chữ số).', { status: 400 });
+    }
+    if (request.headers.get('Upgrade') !== 'websocket') {
+      return new Response('Expected WebSocket', { status: 426 });
+    }
+    const fwdHeaders = new Headers();
+    fwdHeaders.set('Upgrade', 'websocket');
+    fwdHeaders.set('Connection', 'Upgrade');
+    fwdHeaders.set('X-VL11-User-Id', String(user.id));
+    fwdHeaders.set('X-VL11-User-Name', encodeURIComponent(user.display_name || user.username || 'Thí sinh'));
+    fwdHeaders.set('X-VL11-User-Role', String(user.role || 'student'));
+    const stub = env.QUIZ_ROOM.get(env.QUIZ_ROOM.idFromName(`room-${pin}`));
+    return stub.fetch(new Request('https://room/ws', { method: 'GET', headers: fwdHeaders }));
   }
 
   // ---- ADMIN APIS ----

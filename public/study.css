@@ -1341,6 +1341,44 @@ body {
   color: var(--warm-text);
 }
 
+/* SM-2 Banner & Heatmap điểm yếu */
+.sm2-banner {
+  background: var(--bg-warm);
+  border: 1.5px solid var(--border-warm);
+  border-radius: 16px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.heatmap-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+.hm-tile {
+  border-radius: 12px;
+  padding: 12px 13px;
+  border: 1.5px solid var(--border);
+  background: var(--bg-soft);
+}
+.hm-tile.hm-red { background: var(--bad-bg); border-color: rgba(201,51,68,0.45); }
+.hm-tile.hm-amber { background: var(--warn-bg); border-color: rgba(184,124,17,0.45); }
+.hm-tile.hm-green { background: var(--good-bg); border-color: rgba(37,122,76,0.45); }
+.hm-tile-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-weight: 800; font-size: 13px; }
+.hm-tile-pct { font-family: 'Montserrat', sans-serif; font-weight: 900; font-size: 18px; }
+.hm-red .hm-tile-pct { color: var(--bad); }
+.hm-amber .hm-tile-pct { color: var(--warn); }
+.hm-green .hm-tile-pct { color: var(--good); }
+.hm-cold .hm-tile-pct { color: var(--text-muted); }
+.hm-tile-meta { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+@media (max-width: 680px) {
+  .heatmap-grid { grid-template-columns: 1fr; }
+}
+
 /* Vault */
 .vault-grid {
   display: grid;
