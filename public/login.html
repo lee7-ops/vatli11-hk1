@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập — Hệ thống Ôn Tập Vật Lí 11 HK1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #f6f4ef;
+      --bg-card: #ffffff;
+      --bg-warm: #fbf6eb;
+      --border: #e6e0d5;
+      --border-warm: #eadfc9;
+      --primary: #18566d;
+      --primary-hover: #114153;
+      --primary-soft: #e6f1f4;
+      --text-main: #132a36;
+      --text-muted: #5b6e78;
+      --warm-text: #8c601c;
+      --danger: #b92b3b;
+      --danger-bg: #fdf0f1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background: var(--bg-canvas);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+    }
+
+    .site-bar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 16px 28px;
+    }
+
+    .site-bar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+      font-weight: 900;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .site-title {
+      font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+      font-weight: 900;
+      font-size: 19px;
+      color: var(--text-main);
+      letter-spacing: 0.2px;
+    }
+
+    .site-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .main-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 32px 18px 48px;
+    }
+
+    .login-shell {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 30px 28px;
+      box-shadow: 0 8px 26px rgba(19, 42, 54, 0.05);
+    }
+
+    .card h1 {
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .card .lead {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: #fdfcf9;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14.5px;
+      font-weight: 500;
+      outline: none;
+      transition: 0.18s;
+    }
+
+    .field input:focus {
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(24, 86, 109, 0.12);
+    }
+
+    .toggle-pw {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .dest-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .dest-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fdfcf9;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.16s;
+    }
+
+    .dest-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-submit {
+      width: 100%;
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.16s, transform 0.12s;
+    }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .alert-error {
+      background: var(--danger-bg);
+      border: 1px solid #f0c0c6;
+      color: var(--danger);
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .warm-note {
+      background: var(--bg-warm);
+      border: 1px solid var(--border-warm);
+      border-radius: 16px;
+      padding: 18px 20px;
+      font-size: 13.5px;
+      color: #4f4636;
+    }
+
+    .warm-note h2 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--warm-text);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .warm-note ol {
+      padding-left: 19px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .warm-note code {
+      background: rgba(24, 86, 109, 0.1);
+      color: var(--primary);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .hidden { display: none !important; }
+
+    .foot-note {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="site-bar">
+    <div class="site-bar-inner">
+      <div class="logo-badge">VL11</div>
+      <div>
+        <div class="site-title">HỆ THỐNG ÔN TẬP VẬT LÍ 11</div>
+        <div class="site-sub">PHYSILAB 11 • ĐẤU TRƯỜNG KAHOOT SIÊU KHÓ • HK1</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <div class="login-shell">
+      <!-- Hướng dẫn khi chưa gắn D1 Database -->
+      <div id="dbSetupBanner" class="warm-note hidden">
+        <h2>🛠️ Còn 1 bước cuối: Gắn D1 Database (15 giây)</h2>
+        <ol>
+          <li>Trên Cloudflare Dashboard, vào <strong>Storage &amp; Databases → D1 SQL Database → Create</strong>, đặt tên <code>vatli11-db</code>.</li>
+          <li>Quay lại Worker <code>vatli11-hk1</code> → tab <strong>Settings → Bindings → Add binding → D1 Database</strong>.</li>
+          <li>Ô <strong>Variable name</strong> nhập đúng <code>DB</code> (viết hoa), chọn <code>vatli11-db</code> rồi bấm <strong>Deploy</strong>.</li>
+        </ol>
+        <p style="margin-top:8px;font-size:12.5px;">Sau khi gắn xong, tải lại trang này rồi đăng nhập Admin mặc định: <code>admin</code> / <code>admin123456</code> (hãy đổi mật khẩu ngay sau khi vào!).</p>
+      </div>
+
+      <div class="card">
+        <h1>Đăng nhập vào lớp</h1>
+        <p class="lead">Hệ thống riêng tư — chỉ những tài khoản do Quản trị viên cấp mới truy cập được bài học, đề thi và đấu trường.</p>
+
+        <div id="errorBox" class="alert-error hidden"></div>
+
+        <form id="loginForm">
+          <div class="field">
+            <label for="usernameInput">Tên đăng nhập</label>
+            <input type="text" id="usernameInput" autocomplete="username" placeholder="Nhập tên đăng nhập..." required />
+          </div>
+
+          <div class="field">
+            <label for="passwordInput">Mật khẩu</label>
+            <div class="input-wrap">
+              <input type="password" id="passwordInput" autocomplete="current-password" placeholder="Nhập mật khẩu..." required style="padding-right: 60px;" />
+              <button type="button" class="toggle-pw" id="btnTogglePw">Hiện</button>
+            </div>
+          </div>
+
+          <label style="display:block;font-size:12.5px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">Sau khi đăng nhập, mở ngay:</label>
+          <div class="dest-row">
+            <button type="button" class="dest-btn active" data-dest="/study.html">📘 Học &amp; Thi thử</button>
+            <button type="button" class="dest-btn" data-dest="/index.html">⚡ Đấu trường Kahoot</button>
+          </div>
+
+          <button type="submit" class="btn-submit" id="btnLoginSubmit">Đăng nhập ngay</button>
+        </form>
+      </div>
+
+      <div class="warm-note">
+        <h2>📌 Chưa có tài khoản?</h2>
+        <p>Hãy liên hệ Quản trị viên lớp để được cấp tên đăng nhập &amp; mật khẩu riêng. Điểm thi thử, kho câu sai và tiến độ học sẽ tự động đồng bộ giữa điện thoại và máy tính của bạn.</p>
+      </div>
+
+      <p class="foot-note">Chúc bạn ôn thi cuối học kì 1 Vật Lí 11 đạt điểm thật cao!</p>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const $ = id => document.getElementById(id);
+      const params = new URLSearchParams(location.search);
+      const nextParam = params.get('next');
+      let targetUrl = (nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')) ? nextParam : '/study.html';
+
+      if (params.get('setup') === 'db') {
+        $('dbSetupBanner').classList.remove('hidden');
+      }
+
+      document.querySelectorAll('.dest-btn').forEach(btn => {
+        if (btn.dataset.dest === targetUrl) {
+          document.querySelectorAll('.dest-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+        }
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.dest-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          targetUrl = btn.dataset.dest;
+        });
+      });
+
+      $('btnTogglePw').addEventListener('click', () => {
+        const inp = $('passwordInput');
+        const isPw = inp.type === 'password';
+        inp.type = isPw ? 'text' : 'password';
+        $('btnTogglePw').textContent = isPw ? 'Ẩn' : 'Hiện';
+      });
+
+      // Kiểm tra trạng thái DB & phiên đăng nhập hiện tại
+      fetch('/api/auth/me', { credentials: 'include', cache: 'no-store' })
+        .then(r => r.json())
+        .then(data => {
+          if (data && data.dbBound === false) {
+            $('dbSetupBanner').classList.remove('hidden');
+          } else if (data && data.user) {
+            location.href = targetUrl;
+          }
+        })
+        .catch(() => {
+          $('dbSetupBanner').classList.remove('hidden');
+        });
+
+      $('loginForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const errBox = $('errorBox');
+        const btn = $('btnLoginSubmit');
+        errBox.classList.add('hidden');
+
+        const username = $('usernameInput').value.trim();
+        const password = $('passwordInput').value;
+        if (!username || !password) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Đang kiểm tra...';
+
+        try {
+          const res = await fetch('/api/auth/login', {
+            method: 'POST',
+            credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.ok) {
+            errBox.textContent = data?.error || 'Đăng nhập thất bại.';
+            errBox.classList.remove('hidden');
+            if (data?.dbBound === false) $('dbSetupBanner').classList.remove('hidden');
+            btn.disabled = false;
+            btn.textContent = 'Đăng nhập ngay';
+            return;
+          }
+          location.href = targetUrl;
+        } catch {
+          errBox.textContent = 'Không kết nối được máy chủ. Vui lòng thử lại.';
+          errBox.classList.remove('hidden');
+          btn.disabled = false;
+          btn.textContent = 'Đăng nhập ngay';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

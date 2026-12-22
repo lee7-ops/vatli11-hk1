@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản Trị Admin — Hệ thống Ôn Tập Vật Lí 11</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="study.css" />
+  <style>
+    .admin-grid-2 {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .form-field { margin-bottom: 13px; }
+    .form-field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 5px;
+    }
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #fdfcf9;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13.5px;
+      outline: none;
+    }
+    .form-field input:focus,
+    .form-field select:focus,
+    .form-field textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(24, 86, 109, 0.12);
+    }
+    .form-field textarea { min-height: 78px; resize: vertical; }
+    .admin-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--bg-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 9px;
+    }
+    .admin-row-main { flex: 1; min-width: 200px; }
+    .admin-row-title { font-weight: 800; font-size: 14px; color: var(--text); }
+    .admin-row-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .admin-row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .toast-bar {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 90;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(19, 42, 54, 0.25);
+    }
+    .toast-bar.error { background: var(--bad); }
+    .tf-admin-item {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+    .tf-admin-item input { flex: 1; }
+    .tf-admin-item select { width: 105px; flex-shrink: 0; }
+    @media (max-width: 900px) {
+      .admin-grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" onclick="location.href='/study.html'">
+        <div class="brand-icon">⚙️</div>
+        <div class="brand-meta">
+          <div class="brand-name">QUẢN TRỊ <span class="brand-pill">ADMIN</span></div>
+          <div class="brand-sub">Cấp tài khoản • Thông báo • Tài liệu • Câu hỏi mới</div>
+        </div>
+      </div>
+
+      <nav class="main-nav" id="adminNav">
+        <button class="nav-btn active" data-atab="tabUsers">👥 Tài khoản</button>
+        <button class="nav-btn" data-atab="tabAnn">📢 Thông báo</button>
+        <button class="nav-btn" data-atab="tabMat">📂 Tài liệu</button>
+        <button class="nav-btn" data-atab="tabQ">➕ Câu hỏi mới</button>
+        <button class="nav-btn" data-atab="tabSec">🔑 Mật khẩu &amp; Bảng vàng</button>
+      </nav>
+
+      <div class="header-actions">
+        <a href="/study.html" class="btn-outline btn-sm" style="text-decoration:none;">📘 Web Học</a>
+        <a href="/index.html" class="btn-kahoot-link">⚡ Kahoot</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- TAB 1: TÀI KHOẢN -->
+    <section id="tabUsers" class="tab-panel active">
+      <div class="admin-grid-2">
+        <div class="panel-card">
+          <h3 style="margin-bottom:12px;">➕ Cấp tài khoản mới cho bạn bè</h3>
+          <form id="formCreateUser">
+            <div class="form-field">
+              <label for="uUsername">Tên đăng nhập (không dấu, viết liền)</label>
+              <input id="uUsername" type="text" placeholder="VD: minh11a1" required />
+            </div>
+            <div class="form-field">
+              <label for="uDisplay">Tên hiển thị</label>
+              <input id="uDisplay" type="text" placeholder="VD: Nguyễn Minh (11A1)" required />
+            </div>
+            <div class="form-field">
+              <label for="uPassword">Mật khẩu ban đầu (tối thiểu 6 ký tự)</label>
+              <input id="uPassword" type="text" placeholder="VD: vatli11@2026" minlength="6" required />
+            </div>
+            <div class="form-field">
+              <label for="uRole">Vai trò</label>
+              <select id="uRole">
+                <option value="student">Học sinh / Bạn bè (chỉ học &amp; chơi)</option>
+                <option value="admin">Admin (toàn quyền quản trị)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn-primary full-w">Tạo tài khoản ngay</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-row-head">
+            <h3>👥 Danh sách tài khoản (<span id="usersCount">0</span>)</h3>
+            <button type="button" class="btn-outline btn-sm" id="btnRefreshUsers">🔄 Tải lại</button>
+          </div>
+          <div id="usersList"><p class="muted small">Đang tải danh sách...</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: THÔNG BÁO -->
+    <section id="tabAnn" class="tab-panel">
+      <div class="admin-grid-2">
+        <div class="panel-card">
+          <h3 style="margin-bottom:12px;">📢 Đăng thông báo mới</h3>
+          <form id="formCreateAnn">
+            <div class="form-field">
+              <label for="aTag">Nhãn phân loại</label>
+              <input id="aTag" type="text" value="Toàn lớp" placeholder="VD: Toàn lớp / Lịch ôn / Quan trọng" />
+            </div>
+            <div class="form-field">
+              <label for="aTitle">Tiêu đề</label>
+              <input id="aTitle" type="text" placeholder="VD: Tối nay thi thử Cấp 3 lúc 20h00" required />
+            </div>
+            <div class="form-field">
+              <label for="aContent">Nội dung</label>
+              <textarea id="aContent" placeholder="Nhập nội dung thông báo..." required></textarea>
+            </div>
+            <button type="submit" class="btn-primary full-w">Đăng lên bảng thông báo</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3 style="margin-bottom:12px;">🗂️ Thông báo đang hiển thị (<span id="annCount">0</span>)</h3>
+          <div id="annList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TÀI LIỆU -->
+    <section id="tabMat" class="tab-panel">
+      <div class="admin-grid-2">
+        <div class="panel-card">
+          <h3 style="margin-bottom:12px;">📂 Thêm tài liệu học tập</h3>
+          <form id="formCreateMat">
+            <div class="form-field">
+              <label for="mTopic">Chủ đề</label>
+              <select id="mTopic">
+                <option value="general">Tổng hợp HK1</option>
+                <option value="oscillation">Dao động &amp; Năng lượng</option>
+                <option value="waves">Sóng cơ, Đồ thị &amp; Sóng âm</option>
+                <option value="em">Sóng điện từ &amp; Ứng dụng</option>
+                <option value="interf_mech">Giao thoa sóng cơ</option>
+                <option value="young">Giao thoa ánh sáng Young</option>
+                <option value="standing">Sóng dừng &amp; Phản xạ</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="mKind">Loại tài liệu</label>
+              <select id="mKind">
+                <option value="PDF">📄 PDF</option>
+                <option value="Drive">📁 Google Drive</option>
+                <option value="Video">🎬 Video bài giảng</option>
+                <option value="Đề thi">📝 Đề thi tham khảo</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="mTitle">Tên tài liệu</label>
+              <input id="mTitle" type="text" placeholder="VD: 7 đề ôn tập cuối HK1 Vật Lí 11" required />
+            </div>
+            <div class="form-field">
+              <label for="mDesc">Mô tả ngắn</label>
+              <input id="mDesc" type="text" placeholder="VD: Có đáp án chi tiết từng câu..." />
+            </div>
+            <div class="form-field">
+              <label for="mUrl">Đường link (https://...)</label>
+              <input id="mUrl" type="url" placeholder="https://drive.google.com/..." required />
+            </div>
+            <button type="submit" class="btn-primary full-w">Thêm tài liệu</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3 style="margin-bottom:12px;">📚 Kho tài liệu đã đăng (<span id="matCount">0</span>)</h3>
+          <div id="matList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: THÊM CÂU HỎI MỚI -->
+    <section id="tabQ" class="tab-panel">
+      <div class="admin-grid-2">
+        <div class="panel-card">
+          <h3 style="margin-bottom:12px;">➕ Thêm câu hỏi mới vào cả 2 web</h3>
+          <form id="formCreateQ">
+            <div class="form-field">
+              <label for="qTopic">Chủ đề</label>
+              <select id="qTopic">
+                <option value="oscillation">Dao động &amp; Năng lượng</option>
+                <option value="waves">Sóng cơ, Đồ thị &amp; Sóng âm</option>
+                <option value="em">Sóng điện từ &amp; Ứng dụng</option>
+                <option value="interf_mech">Giao thoa sóng cơ</option>
+                <option value="young">Giao thoa ánh sáng Young</option>
+                <option value="standing">Sóng dừng &amp; Phản xạ</option>
+              </select>
+            </div>
+            <div class="form-field" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div>
+                <label for="qType">Dạng câu</label>
+                <select id="qType">
+                  <option value="mcq">Trắc nghiệm 4 lựa chọn</option>
+                  <option value="tf4">Đúng / Sai 4 ý</option>
+                  <option value="input">Trả lời ngắn (điền số)</option>
+                </select>
+              </div>
+              <div>
+                <label for="qDiff">Cấp độ</label>
+                <select id="qDiff">
+                  <option value="Nền tảng">Nền tảng</option>
+                  <option value="Thông hiểu">Thông hiểu</option>
+                  <option value="Vận dụng">Vận dụng</option>
+                  <option value="Siêu khó" selected>Siêu khó</option>
+                  <option value="Cực hạn">Cực hạn</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-field">
+              <label for="qCat">Phân loại</label>
+              <select id="qCat">
+                <option value="formula">Công thức biến đổi</option>
+                <option value="theory">Lý thuyết bẫy sâu</option>
+              </select>
+            </div>
+            <div class="form-field">
+              <label for="qText">Nội dung câu hỏi (hỗ trợ LaTeX $...$)</label>
+              <textarea id="qText" placeholder="VD: Một sóng cơ có $f = 20\\text{ Hz}$..." required></textarea>
+            </div>
+
+            <!-- MCQ fields -->
+            <div id="boxMcqFields">
+              <div class="form-field"><label>4 đáp án A, B, C, D</label>
+                <input id="qOpt0" placeholder="Đáp án A" style="margin-bottom:6px;" />
+                <input id="qOpt1" placeholder="Đáp án B" style="margin-bottom:6px;" />
+                <input id="qOpt2" placeholder="Đáp án C" style="margin-bottom:6px;" />
+                <input id="qOpt3" placeholder="Đáp án D" />
+              </div>
+              <div class="form-field">
+                <label for="qCorrect">Đáp án đúng</label>
+                <select id="qCorrect">
+                  <option value="0">A</option>
+                  <option value="1">B</option>
+                  <option value="2">C</option>
+                  <option value="3">D</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- TF4 fields -->
+            <div id="boxTf4Fields" class="hidden">
+              <label style="display:block;font-size:12.5px;font-weight:800;margin-bottom:6px;">4 mệnh đề Đúng / Sai</label>
+              <div class="tf-admin-item"><input id="qSt0" placeholder="a) Mệnh đề 1..." /><select id="qSt0Val"><option value="true">ĐÚNG</option><option value="false">SAI</option></select></div>
+              <div class="tf-admin-item"><input id="qSt1" placeholder="b) Mệnh đề 2..." /><select id="qSt1Val"><option value="true">ĐÚNG</option><option value="false">SAI</option></select></div>
+              <div class="tf-admin-item"><input id="qSt2" placeholder="c) Mệnh đề 3..." /><select id="qSt2Val"><option value="true">ĐÚNG</option><option value="false">SAI</option></select></div>
+              <div class="tf-admin-item"><input id="qSt3" placeholder="d) Mệnh đề 4..." /><select id="qSt3Val"><option value="true">ĐÚNG</option><option value="false">SAI</option></select></div>
+            </div>
+
+            <!-- Input fields -->
+            <div id="boxInputFields" class="hidden">
+              <div class="form-field" style="display:grid;grid-template-columns:1fr 110px;gap:10px;">
+                <div><label for="qAnsNum">Đáp số (số)</label><input id="qAnsNum" type="text" placeholder="VD: 12.5" /></div>
+                <div><label for="qAnsUnit">Đơn vị</label><input id="qAnsUnit" type="text" placeholder="cm, m/s..." /></div>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="qSteps">Các bước giải (mỗi dòng 1 bước)</label>
+              <textarea id="qSteps" placeholder="Bước 1: ...&#10;Bước 2: ..."></textarea>
+            </div>
+            <div class="form-field">
+              <label for="qTrap">Cảnh báo bẫy / lưu ý</label>
+              <input id="qTrap" type="text" placeholder="VD: Chú ý đổi cm sang m!" />
+            </div>
+            <button type="submit" class="btn-primary full-w">Lưu câu hỏi vào hệ thống</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <h3 style="margin-bottom:12px;">📝 Câu hỏi do Admin thêm (<span id="qCustomCount">0</span>)</h3>
+          <div id="qCustomList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: ĐỔI MẬT KHẨU & BẢNG VÀNG -->
+    <section id="tabSec" class="tab-panel">
+      <div class="admin-grid-2">
+        <div class="panel-card">
+          <h3 style="margin-bottom:12px;">🔑 Đổi mật khẩu Admin của bạn</h3>
+          <form id="formChangePw">
+            <div class="form-field">
+              <label for="pwOld">Mật khẩu hiện tại</label>
+              <input id="pwOld" type="password" required />
+            </div>
+            <div class="form-field">
+              <label for="pwNew">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+              <input id="pwNew" type="password" minlength="6" required />
+            </div>
+            <button type="submit" class="btn-primary full-w">Cập nhật mật khẩu</button>
+          </form>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-row-head">
+            <h3>🏆 Quản lý Bảng vàng cả lớp</h3>
+            <button type="button" class="btn-danger-outline btn-sm" id="btnClearGlobalScores">Xóa toàn bộ bảng điểm</button>
+          </div>
+          <div id="adminLbList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastBar" class="toast-bar hidden"></div>
+
+  <script src="auth-client.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

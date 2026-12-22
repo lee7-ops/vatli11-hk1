@@ -21,6 +21,7 @@
   }
   function saveSet(key, setObj) {
     localStorage.setItem(key, JSON.stringify(Array.from(setObj)));
+    if (window.VL11Auth) window.VL11Auth.syncState();
   }
   function loadJSON(key, fallback) {
     try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
@@ -28,6 +29,7 @@
   }
   function saveJSON(key, val) {
     localStorage.setItem(key, JSON.stringify(val));
+    if (window.VL11Auth) window.VL11Auth.syncState();
   }
 
   function syncWrongBank(qId, isCorrect) {
@@ -877,6 +879,9 @@
       date: new Date().toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })
     });
     saveJSON(KEYS.examHistory, hist.slice(0, 30));
+    if (window.VL11Auth) {
+      window.VL11Auth.saveScore('exam', ex.title, totalScore, Math.round(totalScore * 10));
+    }
 
     let rank = 'Cần ôn chắc nền tảng!';
     if (totalScore >= 9.5) rank = 'XUẤT SẮC — ĐẲNG CẤP THỦ KHOA!';
@@ -964,6 +969,28 @@
       });
     }
 
+    // Class Leaderboard from D1
+    const classLbWrap = $('vaultClassLeaderboard');
+    const lbData = window.VL11_LEADERBOARD || [];
+    if (!lbData.length) {
+      classLbWrap.innerHTML = '<p class="muted small">Chưa có điểm nào trên Bảng vàng chung.</p>';
+    } else {
+      classLbWrap.innerHTML = '';
+      lbData.slice(0, 15).forEach((entry, i) => {
+        const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `#${i + 1}`;
+        const row = document.createElement('div');
+        row.className = 'hist-row';
+        row.innerHTML = `
+          <div>
+            <div style="font-weight:800;font-size:14px;">${medal} ${fmt(entry.display_name || entry.username)}</div>
+            <div class="muted small">${entry.mode === 'exam' ? '📝 Thi thử' : '⚡ Kahoot'} • ${fmt(entry.label)} • ${entry.accuracy}%</div>
+          </div>
+          <div class="hist-score">${entry.mode === 'exam' ? `${Number(entry.score).toFixed(2).replace('.', ',')}/10` : Number(entry.score).toLocaleString('vi-VN')}</div>
+        `;
+        classLbWrap.appendChild(row);
+      });
+    }
+
     // Wrong bank
     const wrongIds = Array.from(loadSet(KEYS.wrong)).filter(id => QUESTION_MAP.has(id));
     $('vaultWrongCount').textContent = wrongIds.length;
@@ -1022,9 +1049,42 @@
     renderMath(wrap);
   }
 
+  function renderClassBoard() {
+    const annWrap = $('classAnnouncementsList');
+    const matWrap = $('classMaterialsList');
+    const anns = window.VL11_ANNOUNCEMENTS || [];
+    const mats = window.VL11_MATERIALS || [];
+
+    if (!anns.length) {
+      annWrap.innerHTML = '<p class="muted small">Hiện chưa có thông báo mới nào.</p>';
+    } else {
+      annWrap.innerHTML = anns.slice(0, 4).map(a => `
+        <div class="ann-item">
+          <span class="ann-tag">${fmt(a.tag)}</span>
+          <div class="ann-title">${fmt(a.title)}</div>
+          <div class="ann-body">${fmt(a.content)}</div>
+        </div>
+      `).join('');
+    }
+
+    if (!mats.length) {
+      matWrap.innerHTML = '<p class="muted small">Chưa có tài liệu bổ sung. Admin có thể thêm link PDF/Drive/Video trong trang Quản trị.</p>';
+    } else {
+      matWrap.innerHTML = mats.slice(0, 5).map(m => `
+        <div class="mat-card-row">
+          <div>
+            <div style="font-weight:800;font-size:13.5px;">${fmt(m.kind)} • ${fmt(m.title)}</div>
+            <div class="muted small">${fmt(m.description || getTopic(m.topic).name)}</div>
+          </div>
+          <a href="${String(m.url).replace(/"/g, '&quot;')}" target="_blank" rel="noopener noreferrer" class="mat-link-btn">Mở ↗</a>
+        </div>
+      `).join('');
+    }
+  }
+
   // ==================== INIT EVENTS ====================
   function init() {
-    applyTheme(localStorage.getItem(KEYS.theme) || 'dark');
+    applyTheme(localStorage.getItem(KEYS.theme) || 'light');
     $('btnThemeToggle').addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme');
       applyTheme(cur === 'dark' ? 'light' : 'dark');
@@ -1105,9 +1165,24 @@
     });
 
     // Initial render
+    renderClassBoard();
     renderLearnTopicCards();
     renderLearnModule();
     window.addEventListener('load', () => renderMath(document.body));
+
+    // Khi dữ liệu Cloud từ D1 tải xong: hòa câu hỏi mới + cập nhật thông báo, tài liệu, tiến độ
+    window.addEventListener('vl11:ready', () => {
+      (window.VL11_USER ? (window.VL11Auth?.customQuestions || []) : []).forEach(cq => {
+        if (!QUESTION_MAP.has(cq.id)) {
+          ALL_QUESTIONS.push(cq);
+          QUESTION_MAP.set(cq.id, cq);
+        }
+      });
+      renderClassBoard();
+      renderLearnTopicCards();
+      updatePracPreview();
+      if ($('tabVault').classList.contains('active')) renderVaultTab();
+    });
   }
 
   window.addEventListener('DOMContentLoaded', init);

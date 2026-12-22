@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -50,6 +50,18 @@
         <div class="hero-stats">
           <div class="mini-stat"><strong id="statTotalQuestions">130</strong><span>Câu hỏi</span></div>
           <div class="mini-stat"><strong id="statMasteredCount">0/6</strong><span>Chủ đề xong</span></div>
+        </div>
+      </div>
+
+      <!-- Thông báo của lớp (màu kem be) & Kho tài liệu do Admin đăng -->
+      <div class="class-board-grid" id="classBoardGrid">
+        <div class="warm-board-card">
+          <h3>📢 Thông báo của lớp</h3>
+          <div id="classAnnouncementsList"><p class="muted small">Đang tải thông báo...</p></div>
+        </div>
+        <div class="warm-board-card">
+          <h3>📂 Tài liệu học tập do Admin đăng</h3>
+          <div id="classMaterialsList"><p class="muted small">Chưa có tài liệu bổ sung nào. Admin có thể thêm ngay trong trang Quản trị.</p></div>
         </div>
       </div>
 
@@ -244,6 +256,16 @@
       <div class="panel-card mt-20">
         <div class="card-row-head">
           <div>
+            <h3>🏆 Bảng vàng cả lớp (đồng bộ trực tiếp từ hệ thống)</h3>
+            <p class="muted small">Hiển thị top điểm Đấu trường Kahoot &amp; Đề thi thử của tất cả thành viên.</p>
+          </div>
+        </div>
+        <div id="vaultClassLeaderboard" class="history-list"><p class="muted small">Chưa có bảng điểm chung.</p></div>
+      </div>
+
+      <div class="panel-card mt-20">
+        <div class="card-row-head">
+          <div>
             <h3>❌ Kho câu làm sai (đồng bộ cả Kahoot &amp; Study Hub) — <span id="vaultWrongCount">0</span> câu</h3>
             <p class="muted small">Làm lại đúng sẽ tự động gỡ khỏi kho câu sai!</p>
           </div>
@@ -272,6 +294,7 @@
   <script src="study-curriculum.js"></script>
   <script src="practice-bank.js"></script>
   <script src="exams-data.js"></script>
+  <script src="auth-client.js"></script>
   <script src="study.js"></script>
 </body>
 </html>

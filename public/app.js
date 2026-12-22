@@ -16,6 +16,7 @@
 
   function saveIdSet(key, setObj) {
     localStorage.setItem(key, JSON.stringify(Array.from(setObj)));
+    if (window.VL11Auth) window.VL11Auth.syncState();
   }
 
   function syncWrongBank(qId, isCorrect) {
@@ -794,6 +795,11 @@
       date: new Date().toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' })
     });
 
+    if (window.VL11Auth) {
+      window.VL11Auth.saveScore('kahoot', `Kahoot (${total} câu)`, state.score, acc);
+      window.VL11Auth.syncState();
+    }
+
     showScreen('screenResult');
     renderMath($('screenResult'));
   }
@@ -839,10 +845,21 @@
   }
 
   function renderLeaderboard() {
-    const list = loadLeaderboard();
+    const cloudList = (window.VL11_LEADERBOARD || []).filter(e => e.mode === 'kahoot');
+    const list = cloudList.length
+      ? cloudList.map(e => ({
+          name: e.display_name || e.username,
+          correct: e.label || 'Kahoot',
+          total: '',
+          acc: e.accuracy || 0,
+          score: e.score,
+          date: new Date(e.created_at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+          isCloud: true
+        }))
+      : loadLeaderboard();
     const body = $('leaderboardBody');
     if (!list.length) {
-      body.innerHTML = '<p style="text-align:center;color:#c4b5fd;padding:24px 0;">Chưa có kỷ lục nào. Vào trận ngay để ghi danh đầu bảng!</p>';
+      body.innerHTML = '<p style="text-align:center;color:var(--text-muted);padding:24px 0;">Chưa có kỷ lục nào. Vào trận ngay để ghi danh đầu bảng!</p>';
       return;
     }
     body.innerHTML = '';
@@ -854,9 +871,9 @@
         <div class="lb-rank">${medal}</div>
         <div class="lb-info">
           <div class="lb-name">${formatBoldAndMath(e.name)}</div>
-          <div class="lb-meta">Đúng ${e.correct}/${e.total} (${e.acc}%) • ${e.date}</div>
+          <div class="lb-meta">${e.isCloud ? `${formatBoldAndMath(e.correct)} • Chính xác ${e.acc}%` : `Đúng ${e.correct}/${e.total} (${e.acc}%)`} • ${e.date}</div>
         </div>
-        <div class="lb-score">${e.score.toLocaleString('vi-VN')}</div>
+        <div class="lb-score">${Number(e.score).toLocaleString('vi-VN')}</div>
       `;
       body.appendChild(row);
     });
@@ -953,5 +970,21 @@
     bindGlobalEvents();
     // Chờ KaTeX tải xong rồi render lại các phần đang mở nếu cần
     window.addEventListener('load', () => renderMath(document.body));
+
+    // Đồng bộ tên thí sinh & câu hỏi mới do Admin thêm từ D1
+    window.addEventListener('vl11:ready', () => {
+      if (window.VL11_USER && window.VL11_USER.display_name && !$('playerNameInput').value.trim()) {
+        $('playerNameInput').value = window.VL11_USER.display_name;
+      }
+      $('catAllCount').textContent = window.QUESTIONS.length;
+      $('catFormulaCount').textContent = window.QUESTIONS.filter(q => q.category === 'formula').length;
+      $('catTheoryCount').textContent = window.QUESTIONS.filter(q => q.category === 'theory').length;
+      document.querySelectorAll('#topicSelector .topic-toggle').forEach(btn => {
+        const tid = btn.dataset.topic;
+        const cntEl = btn.querySelector('.t-count');
+        if (cntEl) cntEl.textContent = `${window.QUESTIONS.filter(q => q.topic === tid).length} câu siêu khó`;
+      });
+      updateMatchPreview();
+    });
   });
 })();
