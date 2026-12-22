@@ -91,12 +91,20 @@
             </div>
           </div>
 
-          <div class="config-block full-width">
+          <div class="config-block">
             <span class="config-label">⏱️ Áp lực thời gian</span>
             <div class="pill-group" id="speedSelector">
               <button class="pill active" data-val="standard">Chuẩn Kahoot</button>
               <button class="pill" data-val="nightmare">Ác mộng (0.6×)</button>
               <button class="pill" data-val="relax">Luyện nháp (∞)</button>
+            </div>
+          </div>
+
+          <div class="config-block">
+            <span class="config-label">♾️ Chế độ kho đề</span>
+            <div class="pill-group" id="infiniteModeSelector">
+              <button class="pill active" data-val="standard">Kho chuẩn (64+ câu)</button>
+              <button class="pill" data-val="infinite">♾️ Vô hạn (Sinh số mới)</button>
             </div>
           </div>
         </div>
@@ -292,6 +300,7 @@
 
   <script src="sound.js"></script>
   <script src="questions.js"></script>
+  <script src="exam-generator.js"></script>
   <script src="auth-client.js"></script>
   <script src="app.js"></script>
 </body>

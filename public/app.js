@@ -2,8 +2,23 @@
   const LEADERBOARD_KEY = 'physichoot11_leaderboard_v1';
   const WRONG_BANK_KEY = 'physichoot11_wrong_bank_v1';
   const BOOKMARKS_KEY = 'physichoot11_bookmarks_v1';
+  const GEN_CACHE_KEY = 'physichoot11_gen_cache_v1';
   const SHAPES = ['▲', '◆', '●', '■'];
   const KEY_HINTS = ['1 / A', '2 / B', '3 / C', '4 / D'];
+
+  function cacheGenQuestion(q) {
+    if (!q || !String(q.id || '').startsWith('GEN_')) return;
+    try {
+      const cache = JSON.parse(localStorage.getItem(GEN_CACHE_KEY) || '{}');
+      cache[q.id] = q;
+      const keys = Object.keys(cache);
+      if (keys.length > 120) {
+        const keep = new Set([...loadIdSet(WRONG_BANK_KEY), ...loadIdSet(BOOKMARKS_KEY)]);
+        keys.forEach(k => { if (!keep.has(k) && Object.keys(cache).length > 100) delete cache[k]; });
+      }
+      localStorage.setItem(GEN_CACHE_KEY, JSON.stringify(cache));
+    } catch { /* ignore */ }
+  }
 
   function loadIdSet(key) {
     try {
@@ -22,7 +37,11 @@
   function syncWrongBank(qId, isCorrect) {
     const s = loadIdSet(WRONG_BANK_KEY);
     if (isCorrect) s.delete(qId);
-    else s.add(qId);
+    else {
+      s.add(qId);
+      const q = state.deck.find(item => item.id === qId);
+      if (q) cacheGenQuestion(q);
+    }
     saveIdSet(WRONG_BANK_KEY, s);
   }
 
@@ -42,6 +61,7 @@
     selectedTopics: new Set(window.TOPICS.map(t => t.id)),
     count: 15,
     speed: 'standard', // standard | nightmare | relax
+    infiniteMode: 'standard', // standard | infinite
 
     // Runtime game
     deck: [],
@@ -175,6 +195,12 @@
       updateMatchPreview();
     });
 
+    // Infinite mode pills
+    bindPillGroup('infiniteModeSelector', val => {
+      state.infiniteMode = val;
+      updateMatchPreview();
+    });
+
     updateMatchPreview();
     renderHandbook();
   }
@@ -202,12 +228,18 @@
 
   function updateMatchPreview() {
     const pool = getFilteredPool();
-    const actualCount = Math.min(state.count, pool.length);
     const speedLabel =
       state.speed === 'nightmare' ? 'Ác mộng (0.6× thời gian)' :
       state.speed === 'relax' ? 'Không giới hạn thời gian' : 'Chuẩn Kahoot';
     const preview = $('matchPreviewText');
     const startBtn = $('btnStartGame');
+    if (state.infiniteMode === 'infinite' && window.VL11Generator) {
+      const target = state.count === 999 ? 25 : state.count;
+      preview.textContent = `♾️ Vô hạn: Sẵn sàng ${target} câu (trộn bài sinh số mới mỗi trận) • ${speedLabel}`;
+      startBtn.disabled = false;
+      return;
+    }
+    const actualCount = Math.min(state.count, pool.length);
     if (pool.length === 0) {
       preview.textContent = 'Không có câu hỏi nào khớp bộ lọc hiện tại!';
       startBtn.disabled = true;
@@ -223,11 +255,34 @@
     state.playerName = nameInput || 'Chiến Binh Vật Lí 11';
     localStorage.setItem('physichoot11_player_name', state.playerName);
 
-    const pool = customDeck ? customDeck.slice() : getFilteredPool();
-    if (!pool.length) return;
-
-    const shuffled = shuffleArray(pool);
-    state.deck = customDeck ? shuffled : shuffled.slice(0, Math.min(state.count, shuffled.length));
+    if (!customDeck && state.infiniteMode === 'infinite' && window.VL11Generator) {
+      const target = state.count === 999 ? 25 : state.count;
+      const genCount = Math.max(1, Math.round(target * 0.6));
+      const genQs = window.VL11Generator.generateForKahoot({
+        topics: Array.from(state.selectedTopics),
+        category: state.category,
+        difficulty: state.difficulty,
+        count: genCount
+      });
+      const bankPick = shuffleArray(getFilteredPool()).slice(0, Math.max(0, target - genQs.length));
+      let combined = shuffleArray([...genQs, ...bankPick]);
+      if (combined.length < target) {
+        const extra = window.VL11Generator.generateForKahoot({
+          topics: Array.from(state.selectedTopics),
+          category: state.category,
+          difficulty: state.difficulty,
+          count: target - combined.length
+        });
+        combined = shuffleArray([...combined, ...extra]);
+      }
+      state.deck = combined;
+      window.VL11Generator.markSeen(combined.map(q => q.id));
+    } else {
+      const pool = customDeck ? customDeck.slice() : getFilteredPool();
+      if (!pool.length) return;
+      const shuffled = shuffleArray(pool);
+      state.deck = customDeck ? shuffled : shuffled.slice(0, Math.min(state.count, shuffled.length));
+    }
     state.currentIndex = 0;
     state.score = 0;
     state.streak = 0;
@@ -900,7 +955,10 @@
       window.soundEngine.playClick();
       const bm = loadIdSet(BOOKMARKS_KEY);
       if (bm.has(q.id)) bm.delete(q.id);
-      else bm.add(q.id);
+      else {
+        bm.add(q.id);
+        cacheGenQuestion(q);
+      }
       saveIdSet(BOOKMARKS_KEY, bm);
       updateBookmarkBtn(q.id);
     });

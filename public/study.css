@@ -1197,6 +1197,150 @@ body {
 .sheet-btn.rev-bad { background: var(--bad); border-color: var(--bad); color: #fff; }
 .sheet-btn.rev-part { background: var(--warn); border-color: var(--warn); color: #fff; }
 
+/* Đồng hồ cố định ngay dưới nút Nộp bài (PC sticky sidebar) */
+.sheet-timer-box {
+  margin-top: 10px;
+  background: var(--bg-warm);
+  border: 1.5px solid var(--border-warm);
+  border-radius: 12px;
+  padding: 9px 12px;
+  text-align: center;
+  transition: 0.2s;
+}
+.sheet-timer-box strong {
+  display: block;
+  font-family: 'Montserrat', sans-serif;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--accent);
+  line-height: 1.2;
+}
+.sheet-timer-box.danger {
+  background: var(--bad-bg);
+  border-color: var(--bad);
+  animation: blink 1s ease infinite;
+}
+.sheet-timer-box.danger strong {
+  color: var(--bad);
+}
+.sheet-timer-box.submitted {
+  background: var(--good-bg);
+  border-color: var(--good);
+  animation: none;
+}
+.sheet-timer-box.submitted strong {
+  color: var(--good);
+}
+
+/* Thanh dock cố định đáy cho điện thoại / màn hình nhỏ */
+.mobile-exam-dock {
+  display: none;
+}
+.dock-timer-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: var(--bg-warm);
+  border: 1px solid var(--border-warm);
+  border-radius: 10px;
+  padding: 5px 12px;
+  font-size: 13px;
+}
+.dock-timer-label {
+  font-weight: 700;
+  color: var(--warm-text);
+}
+.dock-timer-row strong {
+  font-family: 'Montserrat', sans-serif;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--accent);
+}
+.dock-timer-row.danger {
+  background: var(--bad-bg);
+  border-color: var(--bad);
+  animation: blink 1s ease infinite;
+}
+.dock-timer-row.danger strong,
+.dock-timer-row.danger .dock-timer-label {
+  color: var(--bad);
+}
+
+/* Banner sinh đề vô hạn thông minh */
+.smart-exam-banner {
+  background: var(--bg-warm);
+  border: 1.5px solid var(--border-warm);
+  border-radius: 18px;
+  padding: 20px 22px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.smart-banner-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.smart-banner-head h3 {
+  font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+  font-size: 19px;
+  font-weight: 900;
+  margin: 4px 0;
+  color: var(--text);
+}
+.smart-seen-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border-warm);
+  color: var(--warm-text);
+  font-size: 12.5px;
+  font-weight: 800;
+  padding: 6px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.smart-controls {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.smart-action-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.smart-check-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text);
+  cursor: pointer;
+}
+.smart-check-row input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.exam-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 4px;
+}
+.badge-gen {
+  background: var(--bg-warm);
+  border-color: var(--border-warm);
+  color: var(--warm-text);
+}
+
 /* Vault */
 .vault-grid {
   display: grid;
@@ -1277,6 +1421,24 @@ body {
 @media (max-width: 960px) {
   .exam-layout { grid-template-columns: 1fr; }
   .exam-sheet-wrap { position: static; order: -1; }
+  .exam-paper { padding-bottom: 125px; }
+  .mobile-exam-dock {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 50;
+    background: var(--bg-elev);
+    border-top: 1.5px solid var(--border);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 24px rgba(19, 42, 54, 0.14);
+  }
+  .mobile-exam-dock .full-w {
+    margin-top: 0;
+  }
   .vault-grid, .setup-two-col { grid-template-columns: 1fr; }
 }
 

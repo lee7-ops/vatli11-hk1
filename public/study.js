@@ -4,12 +4,47 @@
     mastered: 'physichoot11_mastered_topics_v1',
     wrong: 'physichoot11_wrong_bank_v1',
     bookmarks: 'physichoot11_bookmarks_v1',
-    examHistory: 'physichoot11_exam_history_v1'
+    examHistory: 'physichoot11_exam_history_v1',
+    genCache: 'physichoot11_gen_cache_v1'
   };
 
   // Ghép toàn bộ 130 câu hỏi (64 câu Siêu khó từ questions.js + 66 câu chuẩn thi từ practice-bank.js)
   const ALL_QUESTIONS = [...(window.QUESTIONS || []), ...(window.PRACTICE_EXTRA_QUESTIONS || [])];
   const QUESTION_MAP = new Map(ALL_QUESTIONS.map(q => [q.id, q]));
+
+  // Nạp các câu hỏi sinh tự động đã từng lưu/sai để hiển thị đầy đủ trong Hồ sơ & Kho câu sai
+  function loadGenCache() {
+    try {
+      const obj = JSON.parse(localStorage.getItem(KEYS.genCache) || '{}');
+      return obj && typeof obj === 'object' ? obj : {};
+    } catch { return {}; }
+  }
+  function saveGenCache(cache) {
+    try { localStorage.setItem(KEYS.genCache, JSON.stringify(cache)); } catch { /* ignore */ }
+  }
+  function persistGenQuestion(q) {
+    if (!q || !String(q.id || '').startsWith('GEN_')) return;
+    const cache = loadGenCache();
+    cache[q.id] = q;
+    const keys = Object.keys(cache);
+    if (keys.length > 120) {
+      const keep = new Set([...loadSet(KEYS.wrong), ...loadSet(KEYS.bookmarks)]);
+      keys.forEach(k => { if (!keep.has(k) && Object.keys(cache).length > 100) delete cache[k]; });
+    }
+    saveGenCache(cache);
+  }
+  function pruneGenCache() {
+    const keep = new Set([...loadSet(KEYS.wrong), ...loadSet(KEYS.bookmarks)]);
+    const cache = loadGenCache();
+    let changed = false;
+    Object.keys(cache).forEach(k => {
+      if (!keep.has(k)) { delete cache[k]; changed = true; }
+    });
+    if (changed) saveGenCache(cache);
+  }
+  Object.values(loadGenCache()).forEach(gq => {
+    if (gq && gq.id && !QUESTION_MAP.has(gq.id)) QUESTION_MAP.set(gq.id, gq);
+  });
 
   const $ = id => document.getElementById(id);
 
@@ -34,16 +69,28 @@
 
   function syncWrongBank(qId, isCorrect) {
     const s = loadSet(KEYS.wrong);
-    if (isCorrect) s.delete(qId);
-    else s.add(qId);
-    saveSet(KEYS.wrong, s);
+    if (isCorrect) {
+      s.delete(qId);
+      saveSet(KEYS.wrong, s);
+      pruneGenCache();
+    } else {
+      s.add(qId);
+      saveSet(KEYS.wrong, s);
+      persistGenQuestion(QUESTION_MAP.get(qId));
+    }
   }
 
   function toggleBookmark(qId) {
     const s = loadSet(KEYS.bookmarks);
-    if (s.has(qId)) s.delete(qId);
-    else s.add(qId);
-    saveSet(KEYS.bookmarks, s);
+    if (s.has(qId)) {
+      s.delete(qId);
+      saveSet(KEYS.bookmarks, s);
+      pruneGenCache();
+    } else {
+      s.add(qId);
+      saveSet(KEYS.bookmarks, s);
+      persistGenQuestion(QUESTION_MAP.get(qId));
+    }
     return s.has(qId);
   }
 
@@ -104,12 +151,14 @@
     pracType: 'all',
     pracCount: 15,
     pracMode: 'instant', // instant | batch
+    pracSource: 'bank', // bank | infinite
     pracDeck: [],
     pracAnswers: {}, // qId -> idx | [bool...] | string
     pracSubmitted: false,
     pracGradedIds: new Set(),
 
     // Exam state
+    smartExamLevel: 2,
     activeExam: null,
     examAnswers: {},
     examFlags: new Set(),
@@ -298,6 +347,7 @@
     bindChipGroup('pracTypeGroup', v => { appState.pracType = v; updatePracPreview(); });
     bindChipGroup('pracCountGroup', v => { appState.pracCount = Number(v); updatePracPreview(); });
     bindChipGroup('pracModeGroup', v => { appState.pracMode = v; updatePracPreview(); });
+    bindChipGroup('pracSourceGroup', v => { appState.pracSource = v; updatePracPreview(); });
 
     $('btnPracSelectAll').addEventListener('click', () => {
       appState.pracTopics = new Set(window.TOPICS.map(t => t.id));
@@ -343,10 +393,15 @@
 
   function updatePracPreview() {
     const pool = getPracticePool();
-    const chosen = Math.min(appState.pracCount, pool.length);
     const btn = $('btnStartPractice');
+    if (appState.pracSource === 'infinite' && window.VL11Generator) {
+      $('pracMatchPreview').textContent = `♾️ Vô hạn thông minh: Sinh mới & trộn ${appState.pracCount} câu mỗi lần luyện`;
+      btn.disabled = false;
+      return;
+    }
+    const chosen = Math.min(appState.pracCount, pool.length);
     if (pool.length === 0) {
-      $('pracMatchPreview').textContent = 'Không có câu hỏi khớp bộ lọc này. Hãy nới rộng bộ lọc!';
+      $('pracMatchPreview').textContent = 'Không có câu hỏi khớp bộ lọc này. Hãy nới rộng bộ lọc hoặc chuyển sang chế độ Vô hạn!';
       btn.disabled = true;
     } else {
       $('pracMatchPreview').textContent = `Sẵn sàng: ${chosen} / ${pool.length} câu khớp bộ lọc`;
@@ -355,9 +410,40 @@
   }
 
   function startPracticeSession(customList = null, labelOverride = null) {
-    const pool = customList ? customList.slice() : getPracticePool();
-    if (!pool.length) return;
-    appState.pracDeck = customList ? shuffle(pool) : shuffle(pool).slice(0, Math.min(appState.pracCount, pool.length));
+    let deck = [];
+    if (customList) {
+      deck = shuffle(customList.slice());
+    } else if (appState.pracSource === 'infinite' && window.VL11Generator) {
+      const target = appState.pracCount;
+      const genCount = Math.max(1, Math.round(target * 0.65));
+      const genQs = window.VL11Generator.generateForPractice({
+        topics: Array.from(appState.pracTopics),
+        type: appState.pracType,
+        level: appState.pracLevel,
+        count: genCount
+      });
+      genQs.forEach(q => QUESTION_MAP.set(q.id, q));
+      const bankPool = shuffle(getPracticePool());
+      const bankPick = bankPool.slice(0, Math.max(0, target - genQs.length));
+      deck = shuffle([...genQs, ...bankPick]);
+      if (deck.length < target) {
+        const extra = window.VL11Generator.generateForPractice({
+          topics: Array.from(appState.pracTopics),
+          type: appState.pracType,
+          level: appState.pracLevel,
+          count: target - deck.length
+        });
+        extra.forEach(q => QUESTION_MAP.set(q.id, q));
+        deck = shuffle([...deck, ...extra]);
+      }
+      window.VL11Generator.markSeen(deck.map(q => q.id));
+    } else {
+      const pool = getPracticePool();
+      if (!pool.length) return;
+      deck = shuffle(pool).slice(0, Math.min(appState.pracCount, pool.length));
+    }
+    if (!deck.length) return;
+    appState.pracDeck = deck;
     appState.pracAnswers = {};
     appState.pracSubmitted = false;
     appState.pracGradedIds = new Set();
@@ -365,7 +451,7 @@
     $('practiceSetupView').classList.add('hidden');
     $('practiceRunView').classList.remove('hidden');
     $('pracResultSummary').classList.add('hidden');
-    $('pracModeBadge').textContent = labelOverride || (appState.pracMode === 'instant' ? 'Giải ngay từng câu' : 'Nộp bài chấm một lần');
+    $('pracModeBadge').textContent = labelOverride || (appState.pracSource === 'infinite' && !customList ? '♾️ Sinh số mới vô hạn' : (appState.pracMode === 'instant' ? 'Giải ngay từng câu' : 'Nộp bài chấm một lần'));
     $('btnPracSubmitAll').classList.remove('hidden');
 
     renderPracticeQuestions();
@@ -432,6 +518,7 @@
           <span class="badge">${topic.icon} ${topic.name}</span>
           <span class="badge ${diffBadgeClass(q.difficulty)}">${q.difficulty}</span>
           <span class="badge badge-info">${typeName}</span>
+          ${q.isGenerated ? '<span class="badge badge-gen">✨ Sinh số mới</span>' : ''}
         </div>
         <div class="q-card-tools">
           ${q.hint && !ctx.isExam ? `<button type="button" class="tool-btn btn-hint-q">💡 Gợi ý</button>` : ''}
@@ -662,9 +749,13 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  // ==================== TAB 3: ĐỀ THI THỬ 4 CẤP ====================
+  // ==================== TAB 3: ĐỀ THI THỬ 4 CẤP & SINH ĐỀ VÔ HẠN ====================
   function renderExamLobby() {
     const history = loadJSON(KEYS.examHistory, []);
+    const seenEl = $('smartSeenStats');
+    if (seenEl && window.VL11Generator) {
+      seenEl.textContent = `Đã trải nghiệm: ${window.VL11Generator.getSeenCount()} câu`;
+    }
     const grid = $('examCardsGrid');
     grid.innerHTML = '';
     (window.MOCK_EXAMS || []).forEach(ex => {
@@ -682,17 +773,26 @@
           <li>🎯 ${ex.targetScore}</li>
           <li>📋 12 MCQ (3đ) + 4 Đ/S (4đ) + 6 TLN (3đ)</li>
         </ul>
-        <div class="exam-best">${best !== null ? `🏆 Điểm cao nhất: <strong>${best.toFixed(2).replace('.', ',')}/10</strong> (${attempts.length} lần làm)` : 'Chưa làm đề này lần nào'}</div>
-        <button class="btn-primary full-w" data-start-exam="${ex.id}">🚀 Bắt đầu làm đề</button>
+        <div class="exam-best">${best !== null ? `🏆 Điểm cao nhất: <strong>${best.toFixed(2).replace('.', ',')}/10</strong> (${attempts.length} lần làm)` : 'Chưa làm đề chuẩn này lần nào'}</div>
+        <div class="exam-card-actions">
+          <button class="btn-primary full-w" data-start-exam="${ex.id}">🚀 Làm đề chuẩn</button>
+          <button class="btn-outline full-w" data-gen-level="${ex.level}">🎲 Sinh đề mới khác số</button>
+        </div>
       `;
       card.querySelector('[data-start-exam]').addEventListener('click', () => startExam(ex.id));
+      card.querySelector('[data-gen-level]').addEventListener('click', () => startDynamicExam(ex.level));
       grid.appendChild(card);
     });
   }
 
-  function startExam(examId) {
-    const ex = (window.MOCK_EXAMS || []).find(e => e.id === examId);
+  function startExamObject(ex, extraQuestions = []) {
     if (!ex) return;
+    extraQuestions.forEach(q => {
+      if (q && q.id) QUESTION_MAP.set(q.id, q);
+    });
+    if (window.VL11Generator) {
+      window.VL11Generator.markSeen([...(ex.part1 || []), ...(ex.part2 || []), ...(ex.part3 || [])]);
+    }
     stopExamTimer();
     appState.activeExam = ex;
     appState.examAnswers = {};
@@ -711,10 +811,31 @@
     $('btnSheetSubmit').classList.remove('hidden');
     $('btnSheetBackLobby').classList.add('hidden');
 
+    const sheetBox = $('sheetTimerBox');
+    if (sheetBox) sheetBox.classList.remove('submitted', 'danger');
+    const sheetLbl = $('sheetTimerLabel');
+    if (sheetLbl) sheetLbl.textContent = '⏱️ THỜI GIAN CÒN LẠI';
+    const dock = $('mobileExamDock');
+    if (dock) dock.classList.remove('hidden');
+
     renderExamPaper();
     renderExamSheet();
     startExamTimer();
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function startExam(examId) {
+    const ex = (window.MOCK_EXAMS || []).find(e => e.id === examId);
+    if (!ex) return;
+    startExamObject(ex);
+  }
+
+  function startDynamicExam(level) {
+    if (!window.VL11Generator) return;
+    const chk = $('chkSmartWeakFocus');
+    const smartFocus = chk ? chk.checked : true;
+    const { examObj, generatedQuestions } = window.VL11Generator.buildSmartExam(level, ALL_QUESTIONS, { smartFocus });
+    startExamObject(examObj, generatedQuestions);
   }
 
   function startExamTimer() {
@@ -742,8 +863,18 @@
   function updateTimerDisplay() {
     const m = Math.floor(appState.examTimeLeft / 60);
     const s = appState.examTimeLeft % 60;
-    $('examTimerDisplay').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-    $('examTimerBox').classList.toggle('danger', appState.examTimeLeft <= 300);
+    const text = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    const isDanger = appState.examTimeLeft <= 300;
+    $('examTimerDisplay').textContent = text;
+    $('examTimerBox').classList.toggle('danger', isDanger);
+    const sheetDisp = $('sheetTimerDisplay');
+    if (sheetDisp) sheetDisp.textContent = text;
+    const sheetBox = $('sheetTimerBox');
+    if (sheetBox && !appState.examSubmitted) sheetBox.classList.toggle('danger', isDanger);
+    const dockDisp = $('dockTimerDisplay');
+    if (dockDisp) dockDisp.textContent = text;
+    const dockBox = $('dockTimerBox');
+    if (dockBox) dockBox.classList.toggle('danger', isDanger);
   }
 
   function renderExamPaper() {
@@ -907,17 +1038,28 @@
       <div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">
         <button class="btn-outline btn-sm" id="btnRevAll">Xem tất cả 22 câu</button>
         <button class="btn-danger-outline btn-sm" id="btnRevWrong">Chỉ xem câu sai / chưa trọn</button>
-        <button class="btn-primary btn-sm" id="btnRetakeExam">🔄 Làm lại đề này</button>
+        <button class="btn-outline btn-sm" id="btnRetakeExam">🔄 Làm lại đề này</button>
+        <button class="btn-primary btn-sm" id="btnGenNextExam">🎲 Sinh đề mới khác số (cùng cấp)</button>
       </div>
     `;
 
     $('btnRevAll').addEventListener('click', () => { appState.examReviewFilter = 'all'; renderExamPaper(); });
     $('btnRevWrong').addEventListener('click', () => { appState.examReviewFilter = 'wrong'; renderExamPaper(); });
-    $('btnRetakeExam').addEventListener('click', () => startExam(ex.id));
+    $('btnRetakeExam').addEventListener('click', () => startExamObject(ex));
+    $('btnGenNextExam').addEventListener('click', () => startDynamicExam(ex.level || 2));
 
     $('btnExamSubmit').classList.add('hidden');
     $('btnSheetSubmit').classList.add('hidden');
     $('btnSheetBackLobby').classList.remove('hidden');
+    const sheetBox = $('sheetTimerBox');
+    if (sheetBox) {
+      sheetBox.classList.remove('danger');
+      sheetBox.classList.add('submitted');
+    }
+    const sheetLbl = $('sheetTimerLabel');
+    if (sheetLbl) sheetLbl.textContent = '✅ ĐÃ NỘP BÀI';
+    const dock = $('mobileExamDock');
+    if (dock) dock.classList.add('hidden');
 
     renderExamPaper();
     renderExamSheet();
@@ -927,6 +1069,8 @@
   function exitExamRoom() {
     stopExamTimer();
     appState.activeExam = null;
+    const dock = $('mobileExamDock');
+    if (dock) dock.classList.add('hidden');
     $('examRoomView').classList.add('hidden');
     $('examLobbyView').classList.remove('hidden');
     renderExamLobby();
@@ -1132,6 +1276,8 @@
     $('btnPracSubmitAll').addEventListener('click', submitPracticeAll);
 
     // Tab 3 actions
+    bindChipGroup('smartExamLevelGroup', v => { appState.smartExamLevel = Number(v); });
+    $('btnGenerateSmartExam').addEventListener('click', () => startDynamicExam(appState.smartExamLevel));
     renderExamLobby();
     $('btnExamExit').addEventListener('click', exitExamRoom);
     $('btnSheetBackLobby').addEventListener('click', exitExamRoom);
@@ -1139,6 +1285,9 @@
       if (confirm('Bạn có chắc muốn nộp bài và chấm điểm ngay?')) submitExam(false);
     });
     $('btnSheetSubmit').addEventListener('click', () => {
+      if (confirm('Bạn có chắc muốn nộp bài và chấm điểm ngay?')) submitExam(false);
+    });
+    $('btnDockSubmit').addEventListener('click', () => {
       if (confirm('Bạn có chắc muốn nộp bài và chấm điểm ngay?')) submitExam(false);
     });
 

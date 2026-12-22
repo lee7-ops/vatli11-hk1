@@ -151,6 +151,14 @@
               <button class="chip" data-val="batch">Nộp bài chấm một lần</button>
             </div>
           </div>
+
+          <div class="setup-block">
+            <span class="setup-label">6. Nguồn câu hỏi</span>
+            <div class="chip-row" id="pracSourceGroup">
+              <button class="chip active" data-val="bank">Kho chuẩn + Admin (130+ câu)</button>
+              <button class="chip" data-val="infinite">♾️ Vô hạn (Sinh số mới)</button>
+            </div>
+          </div>
         </div>
 
         <div class="setup-footer">
@@ -183,11 +191,41 @@
       <div id="examLobbyView">
         <div class="hero-strip compact">
           <div>
-            <span class="eyebrow">CẤU TRÚC CHUẨN 10,00 ĐIỂM • KHÔNG TRÙNG CÂU HỎI</span>
+            <span class="eyebrow">CẤU TRÚC CHUẨN 10,00 ĐIỂM • 4 ĐỀ CHUẨN + SINH ĐỀ VÔ HẠN</span>
             <h2>Phòng Thi Thử Cuối Kì 1 Theo 4 Cấp Bậc</h2>
-            <p>Mỗi đề gồm <strong>Phần I:</strong> 12 câu Trắc nghiệm (3,00đ) • <strong>Phần II:</strong> 4 câu Đúng/Sai 4 ý chấm theo quy chế mới 0 / 0,10 / 0,25 / 0,50 / 1,00 (4,00đ) • <strong>Phần III:</strong> 6 câu Trả lời ngắn (3,00đ). Tổng <strong>88 câu duy nhất</strong>!</p>
+            <p>Mỗi đề gồm <strong>Phần I:</strong> 12 câu Trắc nghiệm (3,00đ) • <strong>Phần II:</strong> 4 câu Đúng/Sai 4 ý chấm theo quy chế mới 0 / 0,10 / 0,25 / 0,50 / 1,00 (4,00đ) • <strong>Phần III:</strong> 6 câu Trả lời ngắn (3,00đ). Ngoài 4 đề chuẩn (<strong>88 câu duy nhất</strong>), hệ thống hỗ trợ <strong>sinh đề mới vô hạn</strong> khác số!</p>
           </div>
         </div>
+
+        <div class="smart-exam-banner">
+          <div class="smart-banner-head">
+            <div>
+              <span class="eyebrow">🤖 THUẬT TOÁN SINH ĐỀ THÍCH ỨNG • KHÔNG GIỚI HẠN SỐ ĐỀ</span>
+              <h3>Sinh Đề Thi Thử Thông Minh Vô Hạn (Khác Số Mới 100%)</h3>
+              <p class="muted small">Tự động sinh bài toán tham số hóa nghiệm đẹp từ 25 mẫu gốc + trộn câu chưa làm / chủ đề yếu. Mỗi lần bấm là 1 đề 22 câu chuẩn 10,00đ hoàn toàn mới!</p>
+            </div>
+            <div class="smart-seen-pill" id="smartSeenStats">Đã làm: 0 câu</div>
+          </div>
+          <div class="smart-controls">
+            <div>
+              <span class="setup-label" style="margin-bottom:6px;">Chọn cấp độ đề sinh</span>
+              <div class="chip-row" id="smartExamLevelGroup">
+                <button type="button" class="chip" data-val="1">🟢 Cấp 1 — Nền tảng</button>
+                <button type="button" class="chip active" data-val="2">🔵 Cấp 2 — Chuẩn HK1</button>
+                <button type="button" class="chip" data-val="3">🟠 Cấp 3 — Vận dụng cao</button>
+                <button type="button" class="chip" data-val="4">🔴 Cấp 4 — Boss 10,0</button>
+              </div>
+            </div>
+            <div class="smart-action-col">
+              <label class="smart-check-row">
+                <input type="checkbox" id="chkSmartWeakFocus" checked />
+                <span>Ưu tiên chủ đề hay sai &amp; câu chưa làm</span>
+              </label>
+              <button type="button" class="btn-primary btn-lg" id="btnGenerateSmartExam">🎲 Sinh Đề Thi Thử Mới (22 câu)</button>
+            </div>
+          </div>
+        </div>
+
         <div class="exam-grid" id="examCardsGrid"></div>
       </div>
 
@@ -229,9 +267,22 @@
               <div class="sheet-section-label">Phần III — Trả lời ngắn (3,00đ)</div>
               <div class="sheet-grid" id="sheetPart3"></div>
               <button class="btn-primary full-w" id="btnSheetSubmit">Nộp bài chấm điểm</button>
+              <div class="sheet-timer-box" id="sheetTimerBox">
+                <span class="timer-label" id="sheetTimerLabel">⏱️ THỜI GIAN CÒN LẠI</span>
+                <strong id="sheetTimerDisplay">50:00</strong>
+              </div>
               <button class="btn-outline full-w hidden" id="btnSheetBackLobby">← Chọn đề khác</button>
             </div>
           </aside>
+        </div>
+
+        <!-- Thanh dock cố định đáy cho điện thoại / màn nhỏ để luôn thấy nút Nộp bài & Thời gian còn lại -->
+        <div class="mobile-exam-dock hidden" id="mobileExamDock">
+          <button type="button" class="btn-primary full-w" id="btnDockSubmit">📤 Nộp bài chấm điểm</button>
+          <div class="dock-timer-row" id="dockTimerBox">
+            <span class="dock-timer-label">⏱️ Thời gian còn lại:</span>
+            <strong id="dockTimerDisplay">50:00</strong>
+          </div>
         </div>
       </div>
     </section>
@@ -294,6 +345,7 @@
   <script src="study-curriculum.js"></script>
   <script src="practice-bank.js"></script>
   <script src="exams-data.js"></script>
+  <script src="exam-generator.js"></script>
   <script src="auth-client.js"></script>
   <script src="study.js"></script>
 </body>

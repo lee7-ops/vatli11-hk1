@@ -20,6 +20,7 @@ const PROTECTED_ASSETS = new Set([
   '/practice-bank.js',
   '/study-curriculum.js',
   '/exams-data.js',
+  '/exam-generator.js',
   '/app.js',
   '/study.js',
   '/admin.js'
