@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHYSILAB 11 — Học Tập, Luyện Đề &amp; Thi Thử Vật Lí 11 HK1</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="study.css" />
+</head>
+<body>
+  <!-- Header cố định -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand" id="btnBrandHome" role="button" tabindex="0">
+        <div class="brand-icon">📘</div>
+        <div class="brand-meta">
+          <div class="brand-name">PHYSILAB <span class="brand-pill">11</span></div>
+          <div class="brand-sub">Học Chắc • Luyện Sâu • Thi Thử 4 Cấp HK1</div>
+        </div>
+      </div>
+
+      <nav class="main-nav" id="mainNav">
+        <button class="nav-btn active" data-tab="tabLearn">📖 Học &amp; Ôn Chủ Đề</button>
+        <button class="nav-btn" data-tab="tabPractice">🧩 Luyện Tập</button>
+        <button class="nav-btn" data-tab="tabExams">📝 Đề Thi Thử 4 Cấp</button>
+        <button class="nav-btn" data-tab="tabVault">📊 Hồ Sơ &amp; Kho Câu Sai</button>
+      </nav>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="btnThemeToggle" title="Đổi giao diện Sáng / Tối">☀️</button>
+        <a href="index.html" class="btn-kahoot-link">⚡ Đấu Trường Kahoot</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-shell">
+    <!-- ==================== TAB 1: HỌC & ÔN CHỦ ĐỀ ==================== -->
+    <section id="tabLearn" class="tab-panel active">
+      <div class="hero-strip">
+        <div>
+          <span class="eyebrow">TỔNG ÔN TRỌNG TÂM CUỐI HỌC KÌ 1 • 6 CHỦ ĐỀ</span>
+          <h1>Lý Thuyết Cốt Lõi, Công Thức Biến Đổi &amp; Dạng Bài Đặc Trưng</h1>
+          <p>Biên soạn từ 7 đề ôn tập cuối HK1 + Chủ đề 8 (Sóng điện từ) + Chủ đề 9 (Giao thoa) + Chủ đề 10 (Sóng dừng). Đọc hiểu bản chất trước, làm chủ công thức biến đổi rồi bấm luyện ngay!</p>
+        </div>
+        <div class="hero-stats">
+          <div class="mini-stat"><strong id="statTotalQuestions">130</strong><span>Câu hỏi</span></div>
+          <div class="mini-stat"><strong id="statMasteredCount">0/6</strong><span>Chủ đề xong</span></div>
+        </div>
+      </div>
+
+      <!-- Thanh chọn 6 chủ đề -->
+      <div class="topic-cards-row" id="learnTopicCards"></div>
+
+      <!-- Nội dung chủ đề đang chọn -->
+      <div class="module-shell" id="learnModuleShell">
+        <div class="module-header">
+          <div>
+            <div class="module-weight" id="modWeight"></div>
+            <h2 id="modTitle"></h2>
+            <p id="modSubtitle" class="muted"></p>
+          </div>
+          <div class="module-header-actions">
+            <button class="btn-outline" id="btnMarkMastered">○ Đánh dấu đã hoàn thành</button>
+            <button class="btn-primary" id="btnPracticeThisTopic">🧩 Luyện ngay chủ đề này</button>
+          </div>
+        </div>
+
+        <div class="subtab-bar" id="learnSubtabs">
+          <button class="subtab active" data-sub="theory">🧠 Lý thuyết &amp; Bẫy chết người</button>
+          <button class="subtab" data-sub="formulas">📐 Công thức Gốc → Biến đổi</button>
+          <button class="subtab" data-sub="patterns">🔥 Dạng bài đặc trưng &amp; Ví dụ mẫu</button>
+        </div>
+
+        <div class="subtab-body" id="learnSubtabBody"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: LUYỆN TẬP CHỦ ĐỀ & HỖN HỢP ==================== -->
+    <section id="tabPractice" class="tab-panel">
+      <!-- Màn cấu hình luyện tập -->
+      <div id="practiceSetupView" class="panel-card">
+        <div class="panel-head">
+          <span class="eyebrow">KHO 130 CÂU HỎI ĐỦ MỌI CẤP ĐỘ</span>
+          <h2>Thiết Lập Đề Luyện Tập Cá Nhân Hóa</h2>
+          <p class="muted">Luyện riêng 1 chủ đề yếu hoặc trộn hỗn hợp nhiều chủ đề để phản xạ như thi thật.</p>
+        </div>
+
+        <div class="setup-block">
+          <div class="setup-label-row">
+            <span class="setup-label">1. Chọn chủ đề luyện tập</span>
+            <div class="quick-links">
+              <button type="button" class="link-btn" id="btnPracSelectAll">Chọn tất cả</button>
+              <button type="button" class="link-btn" id="btnPracClearAll">Chỉ giữ 1</button>
+            </div>
+          </div>
+          <div class="chip-grid" id="pracTopicGrid"></div>
+        </div>
+
+        <div class="setup-two-col">
+          <div class="setup-block">
+            <span class="setup-label">2. Cấp độ câu hỏi</span>
+            <div class="chip-row" id="pracLevelGroup">
+              <button class="chip active" data-val="all">Tất cả cấp độ</button>
+              <button class="chip" data-val="basic">Nền tảng &amp; Thông hiểu</button>
+              <button class="chip" data-val="apply">Vận dụng</button>
+              <button class="chip" data-val="hard">Siêu khó &amp; Cực hạn</button>
+            </div>
+          </div>
+
+          <div class="setup-block">
+            <span class="setup-label">3. Dạng câu hỏi</span>
+            <div class="chip-row" id="pracTypeGroup">
+              <button class="chip active" data-val="all">Hỗn hợp 3 dạng</button>
+              <button class="chip" data-val="mcq">Trắc nghiệm</button>
+              <button class="chip" data-val="tf4">Đúng / Sai 4 ý</button>
+              <button class="chip" data-val="input">Trả lời ngắn</button>
+            </div>
+          </div>
+
+          <div class="setup-block">
+            <span class="setup-label">4. Số lượng câu</span>
+            <div class="chip-row" id="pracCountGroup">
+              <button class="chip" data-val="10">10 câu</button>
+              <button class="chip active" data-val="15">15 câu</button>
+              <button class="chip" data-val="20">20 câu</button>
+              <button class="chip" data-val="30">30 câu</button>
+            </div>
+          </div>
+
+          <div class="setup-block">
+            <span class="setup-label">5. Chế độ kiểm tra</span>
+            <div class="chip-row" id="pracModeGroup">
+              <button class="chip active" data-val="instant">Giải ngay từng câu</button>
+              <button class="chip" data-val="batch">Nộp bài chấm một lần</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-footer">
+          <div class="match-preview" id="pracMatchPreview">Sẵn sàng luyện tập!</div>
+          <button class="btn-primary btn-lg" id="btnStartPractice">Bắt đầu luyện tập ➜</button>
+        </div>
+      </div>
+
+      <!-- Màn đang làm bài luyện tập -->
+      <div id="practiceRunView" class="hidden">
+        <div class="run-topbar">
+          <div class="run-info">
+            <span class="badge" id="pracProgressBadge">0/15 đã trả lời</span>
+            <span class="badge badge-info" id="pracModeBadge">Giải ngay từng câu</span>
+          </div>
+          <div class="run-actions">
+            <button class="btn-outline btn-sm" id="btnPracQuit">← Đổi đề khác</button>
+            <button class="btn-primary btn-sm" id="btnPracSubmitAll">Nộp bài &amp; Tổng kết</button>
+          </div>
+        </div>
+
+        <div id="pracResultSummary" class="result-banner hidden"></div>
+        <div id="pracQuestionsContainer" class="q-list"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ĐỀ THI THỬ 4 CẤP BẬC ==================== -->
+    <section id="tabExams" class="tab-panel">
+      <!-- Chọn đề thi -->
+      <div id="examLobbyView">
+        <div class="hero-strip compact">
+          <div>
+            <span class="eyebrow">CẤU TRÚC CHUẨN 10,00 ĐIỂM • KHÔNG TRÙNG CÂU HỎI</span>
+            <h2>Phòng Thi Thử Cuối Kì 1 Theo 4 Cấp Bậc</h2>
+            <p>Mỗi đề gồm <strong>Phần I:</strong> 12 câu Trắc nghiệm (3,00đ) • <strong>Phần II:</strong> 4 câu Đúng/Sai 4 ý chấm theo quy chế mới 0 / 0,10 / 0,25 / 0,50 / 1,00 (4,00đ) • <strong>Phần III:</strong> 6 câu Trả lời ngắn (3,00đ). Tổng <strong>88 câu duy nhất</strong>!</p>
+          </div>
+        </div>
+        <div class="exam-grid" id="examCardsGrid"></div>
+      </div>
+
+      <!-- Phòng thi đang diễn ra -->
+      <div id="examRoomView" class="hidden">
+        <div class="exam-room-header">
+          <div>
+            <span class="badge" id="activeExamBadge">Cấp 1</span>
+            <h2 id="activeExamTitle">Đề thi thử</h2>
+          </div>
+          <div class="exam-timer-box" id="examTimerBox">
+            <span class="timer-label">THỜI GIAN CÒN LẠI</span>
+            <strong id="examTimerDisplay">50:00</strong>
+          </div>
+          <div class="exam-room-btns">
+            <button class="btn-outline btn-sm" id="btnExamExit">Thoát phòng thi</button>
+            <button class="btn-success btn-sm" id="btnExamSubmit">📤 Nộp bài</button>
+          </div>
+        </div>
+
+        <!-- Bảng kết quả sau khi nộp bài -->
+        <div id="examResultCard" class="exam-result-card hidden"></div>
+
+        <!-- Bố cục 2 cột: Đề thi + Phiếu trả lời sticky -->
+        <div class="exam-layout">
+          <div class="exam-paper" id="examPaper"></div>
+          <aside class="exam-sheet-wrap">
+            <div class="exam-sheet">
+              <div class="sheet-title">🗂️ Phiếu Trả Lời (22 câu)</div>
+              <div class="sheet-legend">
+                <span><i class="dot"></i> Chưa làm</span>
+                <span><i class="dot done"></i> Đã làm</span>
+                <span><i class="dot flag"></i> Đánh dấu</span>
+              </div>
+              <div class="sheet-section-label">Phần I — Trắc nghiệm (3,00đ)</div>
+              <div class="sheet-grid" id="sheetPart1"></div>
+              <div class="sheet-section-label">Phần II — Đúng/Sai (4,00đ)</div>
+              <div class="sheet-grid" id="sheetPart2"></div>
+              <div class="sheet-section-label">Phần III — Trả lời ngắn (3,00đ)</div>
+              <div class="sheet-grid" id="sheetPart3"></div>
+              <button class="btn-primary full-w" id="btnSheetSubmit">Nộp bài chấm điểm</button>
+              <button class="btn-outline full-w hidden" id="btnSheetBackLobby">← Chọn đề khác</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: HỒ SƠ & KHO CÂU SAI / ĐÃ LƯU ==================== -->
+    <section id="tabVault" class="tab-panel">
+      <div class="vault-grid">
+        <div class="panel-card">
+          <h3>📈 Tiến độ làm chủ 6 chủ đề</h3>
+          <div id="vaultTopicProgress" class="vault-progress-list"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="card-row-head">
+            <h3>🏆 Lịch sử điểm thi thử</h3>
+            <button class="link-btn danger" id="btnClearExamHistory">Xóa lịch sử</button>
+          </div>
+          <div id="vaultExamHistory" class="history-list"></div>
+        </div>
+      </div>
+
+      <div class="panel-card mt-20">
+        <div class="card-row-head">
+          <div>
+            <h3>❌ Kho câu làm sai (đồng bộ cả Kahoot &amp; Study Hub) — <span id="vaultWrongCount">0</span> câu</h3>
+            <p class="muted small">Làm lại đúng sẽ tự động gỡ khỏi kho câu sai!</p>
+          </div>
+          <div class="btn-row">
+            <button class="btn-danger-outline btn-sm" id="btnClearWrongBank">Xóa kho sai</button>
+            <button class="btn-primary btn-sm" id="btnRetryWrongBank">🔥 Luyện lại tất cả câu sai</button>
+          </div>
+        </div>
+        <div id="vaultWrongList" class="vault-q-list"></div>
+      </div>
+
+      <div class="panel-card mt-20">
+        <div class="card-row-head">
+          <div>
+            <h3>⭐ Kho câu đã đánh dấu (Bookmark) — <span id="vaultBookmarkCount">0</span> câu</h3>
+            <p class="muted small">Những câu khó bạn lưu lại từ cả Kahoot lẫn PHYSILAB.</p>
+          </div>
+          <button class="btn-primary btn-sm" id="btnPracticeBookmarks">🧩 Luyện các câu đã lưu</button>
+        </div>
+        <div id="vaultBookmarkList" class="vault-q-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="questions.js"></script>
+  <script src="study-curriculum.js"></script>
+  <script src="practice-bank.js"></script>
+  <script src="exams-data.js"></script>
+  <script src="study.js"></script>
+</body>
+</html>

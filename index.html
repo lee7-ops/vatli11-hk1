@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PHYSICHOOT 11 — Đấu Trường Ôn Tập Vật Lí 11 Siêu Khó</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Nền hình học động phong cách Kahoot -->
+  <div class="bg-shapes" aria-hidden="true">
+    <span class="shape s1"></span>
+    <span class="shape s2"></span>
+    <span class="shape s3"></span>
+    <span class="shape s4"></span>
+  </div>
+
+  <!-- Thanh điều hướng trên cùng -->
+  <header class="topbar">
+    <div class="brand" id="btnHomeLogo" title="Về sảnh chính">
+      <div class="brand-logo">⚡</div>
+      <div class="brand-text">
+        <span class="brand-title">PHYSICHOOT<span class="brand-badge">11</span></span>
+        <span class="brand-sub">Đấu Trường Siêu Khó • HK1</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <a href="study.html" class="btn-switch-web">📚 Học &amp; Thi Thử</a>
+      <button class="btn-ghost" id="btnOpenHandbook">📘 Sổ Tay Biến Đổi</button>
+      <button class="btn-ghost" id="btnOpenLeaderboard">🏆 Bảng Kỷ Lục</button>
+      <button class="btn-icon" id="btnToggleSound" title="Bật/Tắt âm thanh">🔊</button>
+    </div>
+  </header>
+
+  <main class="app-shell">
+    <!-- ==================== 1. MÀN HÌNH SẢNH (LOBBY) ==================== -->
+    <section id="screenLobby" class="screen active">
+      <div class="hero-card">
+        <div class="hero-pill">🔥 64 CÂU VẬN DỤNG BIẾN ĐỔI &amp; LÝ THUYẾT BẪY SÂU • 6 CHUYÊN ĐỀ HK1</div>
+        <h1 class="hero-title">Ôn Tập Vật Lí 11 HK1<br /><span class="gradient-text">Chế Độ Siêu Khó</span></h1>
+        <p class="hero-desc">
+          Biên soạn từ 7 đề ôn tập cuối HK1. Toàn bộ bài tập yêu cầu <strong>biến đổi công thức đa bước, khử ẩn, kẹp số nguyên, đọc đồ thị ngược</strong> kèm các câu <strong>Đúng/Sai 4 ý siêu bẫy</strong> và giải chi tiết từng bước!
+        </p>
+
+        <div class="lobby-grid">
+          <!-- Tên thí sinh -->
+          <div class="config-block">
+            <label class="config-label" for="playerNameInput">👤 Biệt danh thí sinh</label>
+            <input type="text" id="playerNameInput" class="text-input" placeholder="Nhập tên của bạn (VD: Thủ Khoa 11A1)..." maxlength="24" />
+          </div>
+
+          <!-- Chọn chế độ nội dung -->
+          <div class="config-block">
+            <span class="config-label">🎯 Dạng câu hỏi muốn chiến</span>
+            <div class="pill-group" id="categoryFilter">
+              <button class="pill active" data-val="all">Tất cả (<span id="catAllCount">64</span>)</button>
+              <button class="pill" data-val="formula">Công thức biến đổi (<span id="catFormulaCount">0</span>)</button>
+              <button class="pill" data-val="theory">Lý thuyết bẫy sâu (<span id="catTheoryCount">0</span>)</button>
+            </div>
+          </div>
+
+          <!-- Chọn chuyên đề -->
+          <div class="config-block full-width">
+            <span class="config-label">📚 Chọn chuyên đề (nhấn để bật/tắt)</span>
+            <div class="topic-grid" id="topicSelector"></div>
+          </div>
+
+          <!-- Chọn số lượng câu, độ khó & Tốc độ -->
+          <div class="config-block">
+            <span class="config-label">🔢 Số câu mỗi trận</span>
+            <div class="pill-group" id="countSelector">
+              <button class="pill" data-val="10">10 câu (Nhanh)</button>
+              <button class="pill active" data-val="15">15 câu (Chuẩn)</button>
+              <button class="pill" data-val="25">25 câu (Thử lửa)</button>
+              <button class="pill" data-val="999">Full bộ lọc</button>
+            </div>
+          </div>
+
+          <div class="config-block">
+            <span class="config-label">🔥 Cấp độ thử thách</span>
+            <div class="pill-group" id="difficultyFilter">
+              <button class="pill active" data-val="all">Tất cả</button>
+              <button class="pill" data-val="Siêu khó">Siêu khó</button>
+              <button class="pill" data-val="Cực hạn">Cực hạn (Boss)</button>
+            </div>
+          </div>
+
+          <div class="config-block full-width">
+            <span class="config-label">⏱️ Áp lực thời gian</span>
+            <div class="pill-group" id="speedSelector">
+              <button class="pill active" data-val="standard">Chuẩn Kahoot</button>
+              <button class="pill" data-val="nightmare">Ác mộng (0.6×)</button>
+              <button class="pill" data-val="relax">Luyện nháp (∞)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="lobby-footer">
+          <div class="match-info" id="matchPreviewText">Sẵn sàng: 15 câu hỏi đã chọn</div>
+          <button class="btn-primary-xl" id="btnStartGame">
+            <span>VÀO ĐẤU TRƯỜNG NGAY</span>
+            <span class="btn-arrow">➜</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MÀN HÌNH ĐẾM NGƯỢC (GET READY) ==================== -->
+    <section id="screenReady" class="screen">
+      <div class="ready-box">
+        <div class="ready-topic-badge" id="readyTopicBadge">⚡ Chuẩn bị chiến!</div>
+        <h2 class="ready-title" id="readyTitle">Câu 1 / 15</h2>
+        <div class="ready-countdown" id="readyCountdown">3</div>
+        <p class="ready-tip" id="readyTip">Mẹo: Dùng phím 1–4 hoặc A–D để chốt đáp án siêu tốc!</p>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MÀN HÌNH CHƠI GAME (QUIZ ARENA) ==================== -->
+    <section id="screenGame" class="screen">
+      <!-- Thanh HUD trạng thái -->
+      <div class="hud-bar">
+        <div class="hud-left">
+          <span class="hud-chip" id="hudProgress">Câu 1 / 15</span>
+          <span class="hud-chip topic-chip" id="hudTopic">⚡ Dao động</span>
+          <span class="hud-chip diff-chip" id="hudDiff">Cực hạn</span>
+        </div>
+        <div class="hud-center">
+          <div class="timer-ring" id="timerRing">
+            <span id="timerValue">60</span>
+          </div>
+        </div>
+        <div class="hud-right">
+          <div class="streak-box" id="hudStreak" title="Chuỗi đúng liên tiếp">
+            🔥 <span id="streakNum">0</span>
+          </div>
+          <div class="score-box">
+            <span class="score-label">ĐIỂM</span>
+            <span class="score-val" id="hudScore">0</span>
+          </div>
+          <button class="btn-quit" id="btnQuitGame" title="Thoát trận">✕</button>
+        </div>
+      </div>
+
+      <!-- Thanh tiến trình thời gian -->
+      <div class="time-progress-track">
+        <div class="time-progress-bar" id="timeProgressBar"></div>
+      </div>
+
+      <!-- Thẻ câu hỏi -->
+      <div class="question-card">
+        <div class="q-meta-row">
+          <span class="q-type-tag" id="qTypeTag">TRẮC NGHIỆM 4 LỰA CHỌN</span>
+          <div class="lifelines">
+            <button class="lifeline-btn" id="btnHint" title="Gợi ý hướng biến đổi (mỗi trận dùng 3 lần)">
+              💡 Gợi ý (<span id="hintLeft">3</span>)
+            </button>
+            <button class="lifeline-btn" id="btnFifty" title="Loại 2 đáp án nhiễu (mỗi trận dùng 2 lần)">
+              ✂️ 50/50 (<span id="fiftyLeft">2</span>)
+            </button>
+            <button class="lifeline-btn" id="btnAddTime" title="Cộng thêm 20 giây nháp (mỗi trận dùng 2 lần)">
+              ⏳ +20s (<span id="timeLeftBoost">2</span>)
+            </button>
+          </div>
+        </div>
+
+        <div class="q-text" id="questionText"></div>
+        <div class="q-svg-wrap hidden" id="questionSvgWrap"></div>
+        <div class="q-hint-banner hidden" id="hintBanner"></div>
+      </div>
+
+      <!-- Khu vực trả lời (tự đổi theo loại câu: MCQ / TF4 / INPUT) -->
+      <div id="answerArea" class="answer-area"></div>
+    </section>
+
+    <!-- ==================== 4. MÀN HÌNH GIẢI CHI TIẾT SAU MỖI CÂU ==================== -->
+    <section id="screenFeedback" class="screen">
+      <div class="feedback-banner" id="feedbackBanner">
+        <div class="fb-icon" id="fbIcon">🎉</div>
+        <div class="fb-main">
+          <h2 id="fbTitle">CHÍNH XÁC TUYỆT ĐỐI!</h2>
+          <p id="fbSub">Chuỗi 3 câu đúng liên tiếp! Tốc độ cực cháy!</p>
+        </div>
+        <div class="fb-points" id="fbPoints">+1 180</div>
+      </div>
+
+      <div class="solution-card">
+        <div class="sol-answer-summary" id="solAnswerSummary"></div>
+
+        <div class="sol-section">
+          <h3>🧠 Sơ đồ biến đổi công thức & Lập luận từng bước</h3>
+          <ol class="sol-steps" id="solStepsList"></ol>
+        </div>
+
+        <div class="sol-trap" id="solTrapBox">
+          <div class="trap-title">⚠️ CẢNH BÁO BẪY KINH ĐIỂN</div>
+          <p id="solTrapText"></p>
+        </div>
+
+        <div class="fb-footer">
+          <div class="fb-footer-left">
+            <button class="btn-bookmark" id="btnBookmarkQ" type="button">⭐ Lưu câu khó</button>
+            <span class="shortcut-hint">Nhấn <strong>Enter</strong> hoặc <strong>Space</strong> để sang câu tiếp theo</span>
+          </div>
+          <button class="btn-primary-lg" id="btnNextQuestion">Câu tiếp theo ➜</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. MÀN HÌNH TỔNG KẾT (PODIUM & ANALYTICS) ==================== -->
+    <section id="screenResult" class="screen">
+      <div class="result-card">
+        <div class="podium-header">
+          <div class="rank-medal" id="resultMedal">🏆</div>
+          <h2 class="result-title" id="resultRankTitle">CHIẾN THẦN VẬT LÍ 11</h2>
+          <p class="result-player" id="resultPlayerName">Thí sinh</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Tổng điểm</div>
+            <div class="stat-value accent" id="resTotalScore">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Độ chính xác</div>
+            <div class="stat-value green" id="resAccuracy">0%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Số câu đúng</div>
+            <div class="stat-value" id="resCorrectCount">0/0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Chuỗi cao nhất</div>
+            <div class="stat-value orange" id="resMaxStreak">0 🔥</div>
+          </div>
+        </div>
+
+        <!-- Biểu đồ hiệu suất theo chuyên đề -->
+        <div class="result-section">
+          <h3>📊 Phong độ theo từng chuyên đề</h3>
+          <div id="topicBreakdown" class="topic-breakdown"></div>
+        </div>
+
+        <!-- Danh sách câu làm sai để ôn lại -->
+        <div class="result-section" id="wrongListSection">
+          <div class="wrong-header">
+            <h3>❌ Các câu bạn bị dính bẫy (<span id="wrongCountBadge">0</span>)</h3>
+            <button class="btn-retry-wrong" id="btnRetryWrong">🔥 Đấu lại ngay các câu sai!</button>
+          </div>
+          <div id="wrongQuestionsList" class="wrong-list"></div>
+        </div>
+
+        <div class="result-actions">
+          <button class="btn-secondary-lg" id="btnBackToLobby">🏠 Về sảnh chọn đề</button>
+          <button class="btn-primary-lg" id="btnPlayAgain">🔄 Chơi trận mới</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL SỔ TAY CÔNG THỨC BIẾN ĐỔI ==================== -->
+  <div id="modalHandbook" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="modalHandbook"></div>
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h2>📘 Sổ Tay Biến Đổi Công Thức & Bẫy Lý Thuyết Vật Lí 11</h2>
+        <button class="modal-close" data-close-modal="modalHandbook">✕</button>
+      </div>
+      <div class="modal-body" id="handbookBody"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL BẢNG KỶ LỤC ==================== -->
+  <div id="modalLeaderboard" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="modalLeaderboard"></div>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2>🏆 Bảng Kỷ Lục Đấu Trường</h2>
+        <button class="modal-close" data-close-modal="modalLeaderboard">✕</button>
+      </div>
+      <div class="modal-body" id="leaderboardBody"></div>
+      <div class="modal-footer">
+        <button class="btn-danger-sm" id="btnClearBoard">Xóa lịch sử kỷ lục</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="sound.js"></script>
+  <script src="questions.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
